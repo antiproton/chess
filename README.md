@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.16
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.17
 Change history (Europe/Berlin)
+2026-12-29  0.1.17  Clarified when clocks and bots start on a fresh page.
 2026-12-29  0.1.16  Documented automatic same-tab game recovery after reload.
 2026-12-29  0.1.14  Documented game results and the final ten seconds.
 2026-12-29  0.1.13  Documented the current game mode and time control above the board.
@@ -33,6 +34,8 @@ Use the sun or moon button to switch between dark and light themes. Your browser
 [![Web Chess in dark mode with two Stockfish engines](docs/web-chess.png)](https://netreal.de/chess/)
 
 ## How to play
+
+On a fresh page, the board previews your settings. Both clocks and the bots wait until you select **New game**. Reloading an existing game still resumes it automatically.
 
 1. Choose **Human vs Bot** or **Bot vs Bot**.
 2. Pick your color and set the difficulty for each bot. Select **New game** to apply the mode and color.

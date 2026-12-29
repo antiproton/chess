@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.16
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.17
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.17  Vor dem ersten Start beide Uhren und Stockfish anhalten. Laufende Partien fortsetzen.
  * 29.12.2026  0.1.16  Partie je Tab sichern und nach Neuladen mit korrekten Uhren fortsetzen.
  * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
  * 29.12.2026  0.1.14  Ergebnisfenster und bleibende Ergebnisanzeige nach jedem Partieende.
@@ -31,6 +32,7 @@ const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piec
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
 let failed
+let waiting = true
 const moves = []
 
 function strengthLabel(value) {
@@ -68,6 +70,7 @@ function configure(bots, persist = true) {
   el('color').hidden = bots
   el('whiteLevel').hidden = !bots && el('side').value === 'w'
   el('blackLevel').hidden = !bots && el('side').value === 'b'
+  if (persist) preview()
 }
 el('human').onclick = () => configure(false)
 el('bots').onclick = () => configure(true)
@@ -104,6 +107,7 @@ function translateControls() {
 }
 controls.onchange = () => {
   save('timeControl', controls.value)
+  preview()
   el('customTime').hidden = controls.value !== 'custom'
 }
 for (const [key, field] of Object.entries(fields)) {
@@ -111,6 +115,7 @@ for (const [key, field] of Object.entries(fields)) {
   if (!field.validity.valid) field.value = config.defaults[key]
   field.oninput = () => {
     fields.seconds.setCustomValidity('')
+    preview()
     if (key === 'increment') {
       if (field.validity.valid) save(key, field.value)
     } else if (fields.minutes.validity.valid && fields.seconds.validity.valid &&
@@ -120,11 +125,11 @@ for (const [key, field] of Object.entries(fields)) {
     }
   }
 }
-function timeSettings() {
+function timeSettings(validate = true) {
   if (controls.value !== 'custom') return presets[controls.value] || [0, 0]
   const base = fields.minutes.valueAsNumber * 60 + fields.seconds.valueAsNumber
   fields.seconds.setCustomValidity(base === 0 ? t('Mindestens eine Sekunde wählen.', 'Choose at least one second.') : '')
-  for (const field of Object.values(fields)) if (!field.reportValidity()) return null
+  for (const field of Object.values(fields)) if (!(validate ? field.reportValidity() : field.validity.valid)) return null
   return [base, fields.increment.valueAsNumber]
 }
 function over() {
@@ -167,11 +172,11 @@ function checkTime(at = performance.now()) {
 // so repetition, castling rights, en passant and PGN survive a reload.
 const gameKey = 'webChess.game.v1:' + new URL('.', location.href).pathname
 function saveGame() {
-  if (!clock) return
+  if (!clock || waiting) return
   const {White, Black} = game.getHeaders()
   try {
     sessionStorage.setItem(gameKey, JSON.stringify({
-      moves, human, paused, failed, flagged, currentControl, White, Black, pending,
+      started: true, moves, human, paused, failed, flagged, currentControl, White, Black, pending,
       orientation: board.orientation(), levels: {w:el('w').value, b:el('b').value},
       state: clock.snapshot(), savedAt: Date.now(), resultOpen: el('result').open
     }))
@@ -189,6 +194,8 @@ function readGame() {
         ![control[0], control[1], state.w, state.b, savedAt].every(validTime) ||
         state.countUp !== (control[0] === 0) || state.increment !== control[1] * 1000 ||
         !['white', 'black'].includes(data.orientation)) return null
+    // Older versions automatically saved a running clock on the untouched board.
+    if (!data.started && !data.moves.length && !paused && !flagged) return null
     const replay = new Chess()
     const history = data.moves.map(uci => {
       if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw Error('Invalid move')
@@ -204,6 +211,7 @@ function readGame() {
 }
 
 function restoreGame(data) {
+  waiting = false
   game = data.replay
   human = data.human
   currentControl = data.currentControl
@@ -237,7 +245,12 @@ function restoreGame(data) {
   refresh(data.resultOpen)
 }
 
-function start(settings) {
+function preview() {
+  if (waiting) setup(timeSettings(false) || [0, 0], true)
+}
+
+function setup(settings, previewOnly = false) {
+  waiting = previewOnly
   currentControl = settings
   const [base, bonus] = settings
   clearInterval(ticker)
@@ -254,6 +267,11 @@ function start(settings) {
   board.position(game.fen(), false)
   el('moves').textContent = ''
   clock = new ChessClock(base, bonus)
+  if (waiting) {
+    clock.pause(clock.at)
+    updateDisplay()
+    return
+  }
   game.header('TimeControl', clock.countUp ? '-' : base + '+' + bonus)
   ticker = setInterval(() => checkTime(), 100)
   refresh()
@@ -261,7 +279,7 @@ function start(settings) {
 el('start').onclick = () => {
   const settings = timeSettings()
   if (!settings) return
-  if (!moves.length || over() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) start(settings)
+  if (!moves.length || over() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) setup(settings)
 }
 el('flip').onclick = () => {
   board.flip()
@@ -271,7 +289,7 @@ el('flip').onclick = () => {
 }
 el('pause').onclick = () => {
   const at = performance.now()
-  if (!checkTime(at) || over()) return
+  if (waiting || !checkTime(at) || over()) return
   if (paused) clock.resume(game.turn())
   else clock.pause(at)
   failed = false
@@ -339,7 +357,7 @@ function render() {
     display.setAttribute('aria-label', color(side))
     if (row.id === 'top') row.append(gameSummary())
     row.append(display)
-    row.classList.toggle('active', !paused && !over() && game.turn() === side)
+    row.classList.toggle('active', !waiting && !paused && !over() && game.turn() === side)
   }
   drawClocks()
   const targets = selected ? game.moves({square:selected, verbose:true}).map(m => m.to) : []
@@ -383,12 +401,13 @@ function updateDisplay() {
   const side = game.turn()
   const finished = over()
   if (!moves.length) el('moves').textContent = t('Noch keine Züge', 'No moves yet')
-  el('pause').disabled = finished
+  el('pause').disabled = waiting || finished
   el('pause').classList.toggle('paused', paused)
   el('pause').querySelector('span').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
   el('save').disabled = !moves.length && !flagged
   let message = color(side) + t(' ist am Zug', ' to move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
+  if (waiting) message = t('Zum Start „Neue Partie“ wählen', 'Select “New game” to start')
   if (paused) message = t('Partie pausiert', 'Game paused')
   if (failed) message = t('Stockfish-Fehler · Mit Fortsetzen erneut versuchen', 'Stockfish error · Press Resume to retry')
   if (finished) {
@@ -515,7 +534,7 @@ el('promotion').onclose = () => {
 const surface = el('board')
 surface.ondragstart = () => false
 surface.onpointerdown = e => {
-  if (e.button || drag || paused || game.turn() !== human || over()) return
+  if (waiting || e.button || drag || paused || game.turn() !== human || over()) return
   const square = squareAt(e)
   if (!square) return
   if (game.get(square)?.color !== human) {
@@ -557,7 +576,7 @@ configure(read('mode', ['human', 'bots']) === 'bots', false)
 translateControls()
 const savedGame = readGame()
 if (savedGame) restoreGame(savedGame)
-else start(timeSettings() || [0, 0])
+else preview()
 window.addEventListener('pagehide', saveGame)
 el('result').addEventListener('close', saveGame)
 localize()
