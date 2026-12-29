@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.12
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.13
 Change history (Europe/Berlin)
+2026-12-29  0.1.13  Documented the current game mode and time control above the board.
 2026-12-29  0.1.12  Documented automatic Stockfish time management.
 2026-12-29  0.1.10  Added a preview and instructions for switching themes.
 2026-12-29  0.1.9  Documented elapsed time in unlimited games.
@@ -45,7 +46,7 @@ You can pause the game, flip the board, toggle sound and expand **Move history**
 
 ## Chess clocks
 
-Choose a time control and select **New game**. With **Unlimited** (the default), both clocks start at **00:00**. Only the side to move accumulates time. There are no time warnings or losses on time.
+The upper player row shows the current game mode and time control. Choose a time control and select **New game** to apply it. With **Unlimited** (the default), both clocks start at **00:00**. Only the side to move accumulates time. There are no time warnings or losses on time.
 
 Timed presets are 1+0, 3+2, 5+0, 10+0, 15+10 and 60+30. For example, 3+2 gives each side three minutes plus two seconds after each completed move. **Custom** lets you set minutes, seconds and an increment.
 

@@ -2,8 +2,9 @@
  * Web Chess | style.css
  * Darstellung von Schachbrett und Spielsteuerung
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.13
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.13  Spielart zwischen Spielername und Uhr angeordnet.
  * 29.12.2026  0.1.12  Reglerstile entfernt und Tonschalter neu platziert.
  * 29.12.2026  0.1.11  Spielfläche vergrößert, Rahmen verschmälert und Abstände reduziert.
  * 29.12.2026  0.1.10  Dunkles und helles Design mit höhenabhängigem Brett und mobiler Ansicht.
@@ -190,4 +191,23 @@ dialog::backdrop{background:#081528ad}
   aside{gap:8px}
   .panel:first-child{padding-block:12px}
   .log h2,#status{padding-block:6px}
+}
+
+main>section{container-type:inline-size}
+.game-summary{order:1;margin-inline:auto;display:grid;gap:1px;text-align:center;color:var(--muted);font-size:12px;line-height:1.25}
+.game-summary strong{font-size:14px;color:var(--accent)}
+#top .clock{margin-left:0}
+@container (max-width:510px){
+  #top{gap:6px}
+  #top .clock:before,#top:after{display:none}
+  #top .clock{padding-inline:7px;font-size:18px}
+  .game-summary,.game-summary strong{font-size:12px}
+  #top .player-name{font-size:12px}
+}
+@container (max-width:410px){
+  #top img{display:none}
+  #top .player-name,#top .game-summary{font-size:11px}
+  #top .player-name strong{font-size:14px}
+  #top .clock{font-size:16px;padding-inline:5px}
+  .game-summary strong{font-size:11px}
 }

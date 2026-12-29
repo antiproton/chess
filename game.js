@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.13
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.13  Laufende Spielart und Bedenkzeit neben der oberen Uhr anzeigen.
  * 29.12.2026  0.1.12  Stockfish mit Restzeiten und Zuschlägen starten und Züge sofort ausführen.
  * 29.12.2026  0.1.10  Spieler, Elo und Uhren neu angeordnet. Brett an verfügbare Fläche angepasst.
  * 29.12.2026  0.1.9  Beide Uhren immer anzeigen und Zeitwarnungen auf Zeitpartien begrenzen.
@@ -83,7 +84,7 @@ function name(side) {
 const controls = el('timeControl')
 const presets = config.clock.presets
 const fields = {minutes:el('minutes'), seconds:el('secondsBase'), increment:el('increment')}
-let clock, flagged, ticker
+let clock, flagged, ticker, currentControl
 const warned = new Set()
 
 function translateControls() {
@@ -162,6 +163,7 @@ function checkTime(at = performance.now()) {
 }
 
 function start(settings) {
+  currentControl = settings
   const [base, bonus] = settings
   clearInterval(ticker)
   flagged = drag = null
@@ -223,6 +225,25 @@ el('save').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
 
+function gameSummary() {
+  const [base, bonus, de, en] = currentControl
+  const summary = document.createElement('span')
+  summary.className = 'game-summary'
+  const control = document.createElement('strong')
+  const mode = document.createElement('span')
+  mode.textContent = human ? t('Mensch vs Bot', 'Human vs Bot') : 'Bot vs Bot'
+  if (base) {
+    const label = de ? t(de, en) : t('Individuell', 'Custom')
+    const minutes = Math.floor(base / 60)
+    const duration = base % 60 ? minutes + ':' + String(base % 60).padStart(2, '0') : minutes
+    control.textContent = label + ' · ' + duration + '+' + bonus
+  } else {
+    control.textContent = t('Unbegrenzt', 'Unlimited')
+  }
+  summary.append(control, mode)
+  return summary
+}
+
 function render() {
   const whiteBelow = board.orientation() === 'white'
   for (const side of ['w','b']) {
@@ -240,6 +261,7 @@ function render() {
     display.id = 'clock-' + side
     display.setAttribute('role', 'timer')
     display.setAttribute('aria-label', color(side))
+    if (row.id === 'top') row.append(gameSummary())
     row.append(display)
     row.classList.toggle('active', !paused && !over() && game.turn() === side)
   }
