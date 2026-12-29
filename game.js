@@ -29,13 +29,17 @@ function paintScore() {
   const number = (Math.abs(value) / 100).toFixed(1)
   const label = estimate?.finished ? t('Matt', 'Mate') : !estimate ? '…' : estimate.mate ? sign + 'M' + Math.abs(value)
     : sign + t(number.replace('.', ','), number)
-  const detail = estimate?.finished ? color(value > 0 ? 'w' : 'b') + t(' · Schachmatt', ' · Checkmate') : estimate?.mate ? color(value > 0 ? 'w' : 'b') + t(' · Matt in ', ' · Mate in ') + Math.abs(value)
-    : label
+  const leader = value > 0 ? 'w' : 'b'
+  const advantage = estimate?.finished ? t('Matt', 'Mate')
+    : estimate?.mate ? t('Matt in ', 'Mate in ') + Math.abs(value)
+    : '+' + t(number.replace('.', ','), number)
+  const detail = !estimate ? '…' : sign ? color(leader) + ' ' + advantage : t('Ausgeglichen', 'Equal')
+  const symbol = !sign ? '' : leader === 'w' ? '♔ ' : '♚ '
   meter.title = t('Stellungsbewertung', 'Position evaluation') + ' · ' + detail
   meter.setAttribute('aria-label', meter.title)
   meter.lastElementChild.textContent = label
   if (estimate) meter.classList.toggle('black-leads', value < 0)
-  el('evaluationValue').textContent = label
+  el('evaluationValue').textContent = symbol + detail
   el('evaluationValue').title = meter.title
 }
 

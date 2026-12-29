@@ -31,6 +31,8 @@ Export a PGN before closing the tab if you want to keep a permanent record. Reco
 
 ## Position evaluation
 
+The Game controls panel names the favored side. **♚ Black +1.2** means Black leads by about 1.2 pawns. A score that rounds to zero appears as **Equal**.
+
 The bar to the left of the board follows its orientation. A larger white segment and a positive score favor White. A negative score favors Black. Scores are in pawn units. For example, **−1.5** means Black has an estimated advantage of one and a half pawns, and **+M3** means White can force mate in three moves.
 
 During bot turns the bar uses Stockfish’s search output. Book moves can pass without an evaluation. On your turn or while paused, a separate depth-12 search evaluates the position. The bar keeps its last split while the number shows **…**. These estimates can vary with search depth and playing strength.

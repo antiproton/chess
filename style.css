@@ -229,8 +229,8 @@ main>section{container-type:inline-size}
 #meter div{position:absolute;inset:auto 0 0;height:var(--white,50%);background:#fafbfc;transition:height .25s ease-out}
 #meter.flipped div{inset:0 0 auto}
 #meter:after{content:"";position:absolute;top:50%;width:100%;height:1px;background:#8190a3}
-.eval-control{margin-top:14px;gap:9px}
-#evaluationValue{margin-left:auto;background:var(--soft);color:var(--ink);border-radius:6px;padding:4px 8px;font:700 14px monospace}
+.eval-control{margin-top:14px;gap:7px;flex-wrap:wrap}
+#evaluationValue{margin-left:auto;background:var(--soft);color:var(--ink);border-radius:6px;padding:4px 8px;font:700 13px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:800px){#meter{width:13px}.board-row{gap:5px}}
 @media(prefers-reduced-motion:reduce){#meter div{transition:none}}
 #meter b{position:absolute;bottom:6px;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font:700 11px monospace;color:#202936}
