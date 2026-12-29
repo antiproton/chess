@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.9
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.9  Beide Uhren immer anzeigen und Zeitwarnungen auf Zeitpartien begrenzen.
  * 29.12.2026  0.1.8  Zeitkontrolle, Zeitüberschreitung und PGN-Ergebnis integriert.
  * 29.12.2026  0.1.6  Ziel-Elo je Bot an Stockfish übergeben und bisherige Stufen übernehmen.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
@@ -13,7 +14,7 @@
  * 29.12.2026 09:21:07  0.1.1  Zugtempo, Übersetzungen und Ton integriert.
  * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
  */
-import { ChessClock, formatTime } from './clock.js?v=0.1.8'
+import { ChessClock, formatTime } from './clock.js?v=0.1.9'
 import { Chess } from './vendor/chess.js'
 
 import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.8'
@@ -137,9 +138,9 @@ function over() {
 function drawClocks(state = clock.snapshot()) {
   for (const side of ['w', 'b']) {
     const display = el('clock-' + side)
-    const value = formatTime(state[side])
+    const value = formatTime(state[side], state.countUp)
     if (display.textContent !== value) display.textContent = value
-    const low = state[side] < config.clock.warningSeconds * 1000
+    const low = !state.countUp && state[side] < config.clock.warningSeconds * 1000
     display.classList.toggle('low', low)
     display.classList.toggle('expired', flagged === side)
     if (!low) warned.delete(side)
@@ -150,9 +151,9 @@ function drawClocks(state = clock.snapshot()) {
   }
 }
 function checkTime(at = performance.now()) {
-  if (!clock || flagged) return !flagged
+  if (flagged) return false
   const state = clock.snapshot(at)
-  if (state.active && !state[state.active]) {
+  if (!state.countUp && state.active && !state[state.active]) {
     flagged = state.active
     clock.pause(at)
     clearInterval(ticker)
@@ -185,11 +186,9 @@ function start(settings) {
   board.orientation(read('orientation.' + (human || 'bots'), ['white', 'black']))
   board.position(game.fen(), false)
   el('moves').textContent = ''
-  clock = base ? new ChessClock(base, bonus) : null
-  if (clock) {
-    game.header('TimeControl', base + '+' + bonus)
-    ticker = setInterval(() => checkTime(), 100)
-  }
+  clock = new ChessClock(base, bonus)
+  game.header('TimeControl', clock.countUp ? '-' : base + '+' + bonus)
+  ticker = setInterval(() => checkTime(), 100)
   refresh()
 }
 el('start').onclick = () => {
@@ -205,8 +204,8 @@ el('flip').onclick = () => {
 el('pause').onclick = () => {
   const at = performance.now()
   if (!checkTime(at) || over()) return
-  if (paused) clock?.resume(game.turn())
-  else clock?.pause(at)
+  if (paused) clock.resume(game.turn())
+  else clock.pause(at)
   failed = false
   paused = !paused
   selected = null
@@ -240,17 +239,15 @@ function render() {
     const row = el((side === 'w') === whiteBelow ? 'bottom' : 'top')
     row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png"><span class="player-name"></span>'
     row.lastChild.textContent = name(side) + ' · ' + color(side)
-    if (clock) {
-      const display = document.createElement('span')
-      display.className = 'clock'
-      display.id = 'clock-' + side
-      display.setAttribute('role', 'timer')
-      display.setAttribute('aria-label', color(side))
-      row.append(display)
-    }
+    const display = document.createElement('span')
+    display.className = 'clock'
+    display.id = 'clock-' + side
+    display.setAttribute('role', 'timer')
+    display.setAttribute('aria-label', color(side))
+    row.append(display)
     row.classList.toggle('active', !paused && !over() && game.turn() === side)
   }
-  if (clock) drawClocks()
+  drawClocks()
   const targets = selected ? game.moves({square:selected, verbose:true}).map(m => m.to) : []
   for (const square of el('board').querySelectorAll('[data-square]')) {
     const key = square.dataset.square
@@ -306,7 +303,7 @@ function play(move) {
   const at = performance.now()
   if (paused || over() || !checkTime(at)) return
   last = game.move(move)
-  clock?.complete(last.color, at, game.isGameOver())
+  clock.complete(last.color, at, game.isGameOver())
   playSound(over() ? 'end' : game.inCheck() ? 'check' : last.captured ? 'capture' : 'move')
   selected = null
   moves.push(last.from + last.to + (last.promotion || ''))
@@ -329,7 +326,7 @@ function think(side) {
   const fail = () => {
     const at = performance.now()
     if (!checkTime(at)) return
-    clock?.pause(at)
+    clock.pause(at)
     stop()
     failed = paused = true
     refresh()

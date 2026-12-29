@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.8
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.9
 Change history (Europe/Berlin)
+2026-12-29  0.1.9  Documented elapsed time in unlimited games.
 2026-12-29  0.1.8  Added time controls, increments and timeout rules.
 2026-12-29  0.1.6  Documented target Elo settings and unlimited strength.
 2026-12-29           Docs   Added a direct link to the game and revised the English guide.
@@ -38,9 +39,11 @@ Adjust **Bot move time** to slow down or speed up play without changing the diff
 
 ## Chess clocks
 
-Choose a time control and select **New game**. The default is **Unlimited**. Presets are 1+0, 3+2, 5+0, 10+0, 15+10 and 60+30. For example, 3+2 gives each side three minutes plus two seconds after each completed move. **Custom** lets you set minutes, seconds and an increment.
+Choose a time control and select **New game**. With **Unlimited** (the default), both clocks start at **00:00**. Only the side to move accumulates time. There are no time warnings or losses on time.
 
-White's clock starts when the game begins. Both thinking time and the bot move delay count. Pause stops both clocks. Below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. Running out of time loses the game. The PGN includes the time control and result.
+Timed presets are 1+0, 3+2, 5+0, 10+0, 15+10 and 60+30. For example, 3+2 gives each side three minutes plus two seconds after each completed move. **Custom** lets you set minutes, seconds and an increment.
+
+White's clock starts when the game begins. Both thinking time and the bot move delay count. Both clocks stop during a pause and at the end of the game. In timed games, below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. Running out of time loses the game. The PGN includes the time control and result.
 
 The browser remembers the selected control across reloads. A reload starts new clocks. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
 
