@@ -235,3 +235,21 @@ main>section{container-type:inline-size}
 #meter.black-leads b{color:white;transform:translateX(-50%)}
 #meter.flipped:not(.black-leads) b,#meter.black-leads:not(.flipped) b{top:6px;bottom:auto}
 @media(max-width:800px){#meter b{font-size:10px}}
+
+#restart{width:412px;padding:clamp(16px,5vw,26px);box-shadow:0 20px 70px #03091366}
+#restart::backdrop{background:#071221aa;backdrop-filter:blur(3px)}
+#restartTitle{justify-content:flex-start;gap:14px;font-size:clamp(20px,5.5vw,25px);margin:0}
+#restartTitle img{width:44px;padding:5px;border-radius:12px;background:linear-gradient(135deg,#fbd59c,#e9b46b)}
+#restartNote{color:var(--muted);margin:16px 0;line-height:1.5}
+#restart dl{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:7px 14px;margin:0 0 22px;font-size:14px}
+#restart dl div,#restart dt{display:flex;align-items:center;gap:8px}
+#restart dl div{justify-content:space-between;padding:6px 0}
+#restart dt{color:var(--muted)}
+#restart dt img{width:22px;border-radius:6px;background:#d7e4f2;padding:2px}
+#restart dt svg{margin:0 2px;color:var(--accent)}
+#restart dd{margin:0;text-align:right;font-weight:600}
+#restart dl div:last-child{border-top:1px solid var(--line);margin-top:5px;padding-top:11px}
+#restart button{height:44px}
+#restartNow{background:linear-gradient(115deg,#fbd59c,#e9b46b);border-color:#edba73;color:#182738}
+#restartNow:hover{filter:brightness(1.07)}
+@media(max-width:380px){#restart dl{padding:5px 9px;font-size:13px}#restart button{padding:0 6px}}

@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.21';
+$version = '0.1.22';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -73,6 +73,19 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess"><span data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</span></a></footer>
 </aside>
 </main>
+<dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartNote">
+<h2 id="restartTitle"><img src="pieces/wN.png" alt=""><span data-en="Start a new game?">Neue Partie starten?</span></h2>
+<p id="restartNote" data-en="The current game will end. You won’t be able to resume it.">Die aktuelle Partie endet. Du kannst sie danach nicht mehr fortsetzen.</p>
+<dl>
+<div><dt><img src="pieces/wK.png" alt=""><span data-en="White">Weiß</span></dt><dd id="nextWhite"></dd></div>
+<div><dt><img src="pieces/bK.png" alt=""><span data-en="Black">Schwarz</span></dt><dd id="nextBlack"></dd></div>
+<div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span data-en="Time control">Bedenkzeit</span></dt><dd id="nextTime"></dd></div>
+</dl>
+<form method="dialog">
+<button autofocus data-en="Cancel">Abbrechen</button>
+<button type="button" id="restartNow" data-en="Start new game">Neu starten</button>
+</form>
+</dialog>
 <dialog id="confirmResign" aria-labelledby="resignTitle">
 <h2 id="resignTitle" data-en="Resign this game?">Partie aufgeben?</h2>
 <p data-en="Your opponent will win the game.">Dein Gegner gewinnt die Partie.</p>

@@ -173,8 +173,8 @@ function stop() {
   Object.values(workers).forEach(worker => worker.terminate())
   workers = {}
 }
-function name(side) {
-  return side === human ? t('Du', 'You') : 'Stockfish · ' + strengthLabel(el(side).value)
+function name(side, player = human) {
+  return side === player ? t('Du', 'You') : 'Stockfish · ' + strengthLabel(el(side).value)
 }
 const controls = el('timeControl')
 const presets = config.clock.presets
@@ -371,7 +371,20 @@ function setup(settings, previewOnly = false) {
 el('start').onclick = () => {
   const settings = timeSettings()
   if (!settings) return
-  if (!moves.length || over() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) setup(settings)
+  if (!moves.length || over()) return setup(settings)
+  const player = botMode ? null : el('side').value
+  el('nextWhite').textContent = name('w', player)
+  el('nextBlack').textContent = name('b', player)
+  const [base, bonus] = settings
+  el('nextTime').textContent = controls.value === 'custom'
+    ? Math.floor(base / 60) + ':' + String(base % 60).padStart(2, '0') + ' + ' + bonus + ' s'
+    : controls.selectedOptions[0].text
+  el('restartNow').onclick = () => {
+    if (!checkTime() || over()) return
+    el('restart').close()
+    setup(settings)
+  }
+  el('restart').showModal()
 }
 el('flip').onclick = () => {
   board.flip()
@@ -614,6 +627,7 @@ function refresh(showResult = true) {
     game.header('Result', resultDetails().pgn)
     if (flagged) game.header('Termination', 'time forfeit')
     if (decision) game.header('Termination', 'normal')
+    if (el('restart').open) el('restart').close()
     if (el('confirmResign').open) el('confirmResign').close()
     if (showResult) el('result').showModal()
   } else if (!paused && game.turn() !== human) {
