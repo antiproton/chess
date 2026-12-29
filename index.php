@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.27';
+$version = '0.1.28';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -71,7 +71,14 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <button id="save" title="Partie speichern"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PGN</button></h2>
 <div id="moves" hidden></div>
 </section>
-<footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess"><span data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</span></a></footer>
+<footer>
+<nav>
+<a href="https://netreal.de/impressum.php" target="_blank" rel="noopener noreferrer" data-en="Legal notice">Impressum</a>
+<a href="https://netreal.de/datenschutz.php#schach" target="_blank" rel="noopener noreferrer" data-en="Privacy">Datenschutz</a>
+<a href="https://github.com/antiproton/chess" target="_blank" rel="noopener noreferrer" data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</a>
+</nav>
+<div>© <?= date('Y') ?> Dr. Ralf Urban · NetReal · Stockfish 18 Lite</div>
+</footer>
 </aside>
 </main>
 <dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartNote">

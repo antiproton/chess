@@ -121,6 +121,9 @@ select{display:block;margin-top:6px;width:100%;appearance:none;padding-right:28p
 #moves div:nth-child(odd){background:var(--field)}
 #moves div:last-child span:last-child{color:var(--accent);font-weight:bold}
 footer{text-align:center;font-size:12px;color:var(--muted);padding-bottom:12px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;margin-bottom:4px}
+footer nav a{padding:6px 0;color:var(--ink);font-size:13px;font-weight:600}
+footer nav a:hover{color:var(--accent)}
 a{color:inherit;text-underline-offset:3px}
 dialog{margin:auto;max-width:95vw}
 dialog form{flex-wrap:wrap}
