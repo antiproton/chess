@@ -1,5 +1,7 @@
 <?php
-$version = '0.1.3';
+$version = '0.1.4';
+$config = require __DIR__ . '/config.php';
+$publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board']));
 ?>
 <!doctype html>
 <html lang="de">
@@ -9,6 +11,7 @@ $version = '0.1.3';
 <title>Online Schach – Web Chess</title>
 <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
 <link rel="stylesheet" href="style.css?v=<?= $version ?>">
+<script id="settingsData" type="application/json"><?= json_encode($publicSettings, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
 </head>
 <body>
 <header><div><img src="pieces/wN.png" alt=""> <span data-en="Online Chess">Online Schach</span></div><small>WEB CHESS &nbsp; / &nbsp; <?= $version ?></small><select id="language" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></header>
@@ -29,8 +32,8 @@ $version = '0.1.3';
 </div>
 <div class="preferences">
 <label for="speed"><span data-en="Bot move time">Zeit pro Bot-Zug</span> <output id="seconds" for="speed"></output></label>
-<label class="sound"><input type="checkbox" id="sound" checked><span data-en="Sound">Ton</span></label>
-<input id="speed" type="range" min="0.5" max="5" step="0.5" value="1">
+<label class="sound"><input type="checkbox" id="sound"><span data-en="Sound">Ton</span></label>
+<input id="speed" type="range">
 </div>
 <button id="start"><span data-en="New game">Neue Partie</span></button>
 <div class="tools"><button id="flip"><span data-en="⇅ Flip board">⇅ Brett drehen</span></button><button id="pause">Pause</button></div>

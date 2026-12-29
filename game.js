@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js'
 
-import { t, interval, listen, playSound, read, save } from './preferences.js'
+import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.4'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
@@ -22,17 +22,18 @@ function scheduleMove() {
 const moves = []
 
 for (const side of ['w', 'b']) {
-  for (const n of [0, 3, 6, 10, 15, 20]) el(side).add(new Option('Stufe ' + n, n))
-  const saved = read('level.' + side)
-  el(side).value = [...el(side).options].some(o => o.value === saved) ? saved : '6'
+  for (const n of config.levels) el(side).add(new Option('Stufe ' + n, n))
+  const levels = config.levels.map(String)
+  const saved = read('level.' + side, levels)
+  el(side).value = levels.includes(saved) ? saved : levels[0]
   el(side).onchange = () => {
     save('level.' + side, el(side).value)
     render()
   }
 }
-function configure(bots) {
+function configure(bots, persist = true) {
   botMode = bots
-  save('mode', bots ? 'bots' : 'human')
+  if (persist) save('mode', bots ? 'bots' : 'human')
   el('human').setAttribute('aria-pressed', !bots)
   el('bots').setAttribute('aria-pressed', bots)
   el('color').hidden = bots
@@ -41,7 +42,7 @@ function configure(bots) {
 }
 el('human').onclick = () => configure(false)
 el('bots').onclick = () => configure(true)
-el('side').value = read('side') === 'b' ? 'b' : 'w'
+el('side').value = read('side', ['w', 'b'])
 el('side').onchange = () => {
   save('side', el('side').value)
   configure(false)
@@ -64,8 +65,7 @@ function start() {
   last = selected = pending = null
   moves.length = 0
   game.header('White', name('w'), 'Black', name('b'))
-  const orientation = read('orientation.' + (human || 'bots'))
-  board.orientation(['black', 'white'].includes(orientation) ? orientation : human === 'b' ? 'black' : 'white')
+  board.orientation(read('orientation.' + (human || 'bots'), ['white', 'black']))
   board.position(game.fen(), false)
   el('moves').textContent = ''
   refresh()
@@ -189,7 +189,7 @@ function think(side) {
     const search = () => {
       worker.postMessage('setoption name Skill Level value ' + el(side).value)
       worker.postMessage('position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''))
-      worker.postMessage('go movetime 500')
+      worker.postMessage('go movetime ' + config.engine.searchMs)
     }
     const fresh = !worker
     if (fresh) worker = workers[side] = new Worker('vendor/stockfish-18-lite-single.js')
@@ -206,7 +206,7 @@ function think(side) {
         else fail()
       }
     }
-    timer = setTimeout(fail, 30000)
+    timer = setTimeout(fail, config.engine.timeoutMs)
     if (fresh) worker.postMessage('uci')
     else search()
   } catch { fail() }
@@ -261,7 +261,7 @@ surface.onpointerup = surface.onpointercancel = e => {
   else if (repeat) { selected = null; render() }
 }
 window.onresize = () => { board.resize(); render() }
-configure(read('mode') === 'bots')
+configure(read('mode', ['human', 'bots']) === 'bots', false)
 start()
 localize()
 listen(localize, scheduleMove)

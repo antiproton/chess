@@ -4,15 +4,32 @@ const speed = document.getElementById('speed')
 const output = document.getElementById('seconds')
 const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent])
 
-export function read(key) {
-  try { return localStorage.getItem('webChess.' + key) } catch { return null }
+export const config = JSON.parse(document.getElementById('settingsData').textContent)
+for (const [key, color] of Object.entries(config.board)) {
+  document.getElementById('board').style.setProperty('--board-' + key, color)
+}
+
+// Keep the storage keys and sound format from earlier releases.
+export function read(key, allowed) {
+  let stored
+  try { stored = localStorage.getItem('webChess.' + key) } catch { /* Storage unavailable */ }
+  const fallback = String(config.defaults[key])
+  if (key === 'sound') {
+    if (stored === 'on') return 'true'
+    if (stored === 'off') return 'false'
+  }
+  if (stored === null || (allowed && !allowed.includes(stored))) return fallback
+  return stored
 }
 export function save(key, value) {
   try { localStorage.setItem('webChess.' + key, value) } catch { /* Private browsing */ }
 }
-language.value = read('language') === 'en' ? 'en' : 'de'
-sound.checked = read('sound') !== 'off'
-speed.value = read('speed') || '1'
+language.value = read('language', ['de', 'en'])
+sound.checked = read('sound') === 'true'
+const {min, max, step} = config.speed
+Object.assign(speed, {min, max, step})
+const seconds = Number(read('speed'))
+speed.value = seconds >= min && seconds <= max ? seconds : config.defaults.speed
 
 export const t = (de, en) => language.value === 'de' ? de : en
 export const interval = () => Number(speed.value) * 1000
