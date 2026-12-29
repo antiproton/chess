@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.19';
+$version = '0.1.20';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -51,6 +51,11 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </div>
 <button id="start"><svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-en="New game">Neue Partie</span></button>
 <div class="tools"><button id="flip"><svg class="icon flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 4a8 8 0 0 1-14 4l-2-2m0 5v-5h5"/></svg><span data-en="Flip board">Brett drehen</span></button><button id="pause"><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><span>Pause</span></button></div>
+<div id="actions" hidden>
+<button id="offerDraw" disabled><span data-en="Offer draw">Remis anbieten</span></button>
+<button id="resign" disabled><span data-en="Resign">Aufgeben</span></button>
+</div>
+<p id="drawReply" role="status" hidden></p>
 </section>
 <section class="panel log">
 <div id="status" role="status"></div>
@@ -64,6 +69,14 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess"><span data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</span></a></footer>
 </aside>
 </main>
+<dialog id="confirmResign" aria-labelledby="resignTitle">
+<h2 id="resignTitle" data-en="Resign this game?">Partie aufgeben?</h2>
+<p data-en="Your opponent will win the game.">Dein Gegner gewinnt die Partie.</p>
+<form method="dialog">
+<button autofocus data-en="Cancel">Abbrechen</button>
+<button type="button" id="acceptResign" data-en="Resign">Aufgeben</button>
+</form>
+</dialog>
 <dialog id="result" aria-labelledby="outcome" aria-describedby="reason">
 <h2 id="outcome"></h2>
 <div class="scoreline">

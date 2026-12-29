@@ -10,7 +10,7 @@ const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
 const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piece}.png' })
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
-let failed
+let failed, decision, drawReply
 let waiting = true
 const moves = []
 
@@ -60,6 +60,7 @@ el('side').onchange = () => {
 }
 
 function stop() {
+  cancelOffer()
   clearTimeout(timer)
   Object.values(workers).forEach(worker => worker.terminate())
   workers = {}
@@ -112,7 +113,7 @@ function timeSettings(validate = true) {
   return [base, fields.increment.valueAsNumber]
 }
 function over() {
-  return Boolean(flagged) || game.isGameOver()
+  return Boolean(flagged || decision) || game.isGameOver()
 }
 function drawClocks(state = clock.snapshot()) {
   for (const side of ['w', 'b']) {
@@ -155,7 +156,7 @@ function saveGame() {
   const {White, Black} = game.getHeaders()
   try {
     sessionStorage.setItem(gameKey, JSON.stringify({
-      started: true, moves, human, paused, failed, flagged, currentControl, White, Black, pending,
+      started: true, moves, human, paused, failed, flagged, decision, drawReply, currentControl, White, Black, pending,
       orientation: board.orientation(), levels: {w:el('w').value, b:el('b').value},
       state: clock.snapshot(), savedAt: Date.now(), resultOpen: el('result').open
     }))
@@ -180,7 +181,8 @@ function readGame() {
       if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw Error('Invalid move')
       return replay.move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]})
     })
-    const active = paused || flagged || replay.isGameOver() ? null : replay.turn()
+    if (data.decision && (!human || !['agreement', 'resignation'].includes(data.decision))) return null
+    const active = paused || flagged || data.decision || replay.isGameOver() ? null : replay.turn()
     if (state.active !== active || (flagged && flagged !== replay.turn())) return null
     // performance.now() has a new origin after navigation. Charge elapsed wall
     // time only to the side whose clock was running, without another increment.
@@ -197,6 +199,8 @@ function restoreGame(data) {
   paused = data.paused
   failed = data.failed
   flagged = data.flagged
+  decision = data.decision || null
+  drawReply = data.drawReply || null
   for (const side of ['w', 'b']) {
     const level = data.levels?.[side]
     if (levels.includes(level)) el(side).value = level
@@ -233,7 +237,7 @@ function setup(settings, previewOnly = false) {
   currentControl = settings
   const [base, bonus] = settings
   clearInterval(ticker)
-  flagged = drag = null
+  decision = drawReply = flagged = drag = null
   warned.clear()
   stop()
   game = new Chess()
@@ -354,15 +358,96 @@ function localize() {
   }
   updateDisplay()
 }
+let drawWorker, drawTimer
+function cancelOffer() {
+  clearTimeout(drawTimer)
+  drawWorker?.terminate()
+  drawWorker = null
+}
+
+function endByDecision(reason) {
+  const at = performance.now()
+  if (!human || waiting || over() || !checkTime(at)) return
+  clock.pause(at)
+  if (drag) drag.piece.style.cssText = ''
+  drag = null
+  if (el('promotion').open) el('promotion').close()
+  decision = reason
+  failed = paused = false
+  selected = pending = null
+  playSound('end')
+  refresh()
+}
+
+el('resign').onclick = () => {
+  if (!el('resign').disabled) el('confirmResign').showModal()
+}
+el('acceptResign').onclick = () => {
+  el('confirmResign').close()
+  endByDecision('resignation')
+}
+
+el('offerDraw').onclick = () => {
+  if (el('offerDraw').disabled || !checkTime()) return
+  let score = null
+  let worker
+  const finish = () => {
+    if (worker !== drawWorker) return
+    cancelOffer()
+    if (over() || !checkTime()) return
+    const rule = config.engine.draw ?? {fullMoves:20, marginCp:30, advantageCp:100}
+    const threshold = moves.length >= 2 * rule.fullMoves ? -rule.marginCp : rule.advantageCp
+    if (score !== null && score >= threshold) {
+      endByDecision('agreement')
+      return
+    }
+    drawReply = score === null ? 'error' : 'declined'
+    updateDisplay()
+    saveGame()
+  }
+  try {
+    worker = new Worker('vendor/stockfish-18-lite-single.js')
+    drawWorker = worker
+    drawReply = null
+    updateDisplay()
+    const abort = () => { score = null; finish() }
+    worker.onerror = abort
+    worker.onmessage = ({data}) => {
+      if (worker !== drawWorker) return
+      if (data === 'uciok') worker.postMessage('isready')
+      if (data === 'readyok') {
+        worker.postMessage('position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''))
+        worker.postMessage('go depth 10')
+      }
+      // Stockfish scores the position from the side to move (the human).
+      const match = data.match(/\bscore (cp|mate) (-?\d+)/)
+      if (match && !/lowerbound|upperbound/.test(data)) {
+        score = match[1] === 'mate' ? Math.sign(Number(match[2])) * 100000 : Number(match[2])
+      }
+      if (data.startsWith('bestmove ')) finish()
+    }
+    drawTimer = setTimeout(abort, config.engine.timeoutMs)
+    worker.postMessage('uci')
+  } catch {
+    cancelOffer()
+    drawReply = 'error'
+    updateDisplay()
+  }
+}
+
 function resultDetails() {
-  const loser = flagged || (game.isCheckmate() ? game.turn() : null)
+  if (decision === 'agreement') {
+    return {score:'½–½', pgn:'1/2-1/2', outcome:t('Remis', 'Draw'), reason:t('Remis vereinbart', 'Draw by agreement')}
+  }
+  const loser = decision === 'resignation' ? human : flagged || (game.isCheckmate() ? game.turn() : null)
   if (loser) {
     const winner = loser === 'w' ? 'b' : 'w'
     return {
       score: winner === 'w' ? '1–0' : '0–1',
       pgn: winner === 'w' ? '1-0' : '0-1',
       outcome: color(winner) + t(' gewinnt', ' wins'),
-      reason: flagged ? t('Zeitüberschreitung', 'Time expired') : t('Schachmatt', 'Checkmate')
+      reason: decision === 'resignation' ? color(human) + t(' hat aufgegeben', ' resigned')
+        : flagged ? t('Zeitüberschreitung', 'Time expired') : t('Schachmatt', 'Checkmate')
     }
   }
   let reason = t('50-Züge-Regel', '50-move rule')
@@ -383,7 +468,16 @@ function updateDisplay() {
   el('pause').disabled = waiting || finished
   el('pause').classList.toggle('paused', paused)
   el('pause').querySelector('span').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
-  el('save').disabled = !moves.length && !flagged
+  el('save').disabled = !moves.length && !finished
+  el('actions').hidden = !human
+  el('resign').disabled = !human || waiting || finished
+  el('offerDraw').disabled = !human || waiting || finished || paused || side !== human ||
+    Boolean(drawWorker) || drawReply === 'declined'
+  const reply = el('drawReply')
+  reply.hidden = !human || waiting || finished || paused || !(drawWorker || drawReply)
+  reply.textContent = drawWorker ? t('Stockfish prüft das Remisangebot …', 'Stockfish is evaluating the offer…')
+    : drawReply === 'declined' ? t('Remis abgelehnt. Du bist am Zug.', 'Draw declined. Your move.')
+    : t('Prüfung fehlgeschlagen. Bitte erneut versuchen.', 'Evaluation failed. Please try again.')
   let message = color(side) + t(' ist am Zug', ' to move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
   if (waiting) message = t('Zum Start „Neue Partie“ wählen', 'Select “New game” to start')
@@ -407,6 +501,8 @@ function refresh(showResult = true) {
     stop()
     game.header('Result', resultDetails().pgn)
     if (flagged) game.header('Termination', 'time forfeit')
+    if (decision) game.header('Termination', 'normal')
+    if (el('confirmResign').open) el('confirmResign').close()
     if (showResult) el('result').showModal()
   } else if (!paused && game.turn() !== human) {
     think(game.turn())
@@ -416,6 +512,8 @@ function refresh(showResult = true) {
 function play(move) {
   const at = performance.now()
   if (paused || over() || !checkTime(at)) return
+  cancelOffer()
+  drawReply = null
   last = game.move(move)
   clock.complete(last.color, at, game.isGameOver())
   playSound(over() ? 'end' : game.inCheck() ? 'check' : last.captured ? 'capture' : 'move')

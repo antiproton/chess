@@ -28,6 +28,12 @@ You can pause the game, flip the board, toggle sound and expand **Move history**
 
 Export a PGN before closing the tab if you want to keep a permanent record. Recovery requires session storage and does not sync across devices. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
 
+## Resigning and offering a draw
+
+In **Human vs Bot**, select **Resign** and confirm to concede the game. You can also select **Offer draw** on your turn. Your clock keeps running while Stockfish evaluates the position. Moving withdraws a pending offer. If the bot declines, you can offer again on your next turn.
+
+By default, the bot accepts when Stockfish gives you an advantage of at least 100 centipawns. After 20 full moves, it also accepts if the bot leads by at most 30 centipawns or you have any advantage. Adjust these thresholds in `config.php` under `engine.draw`.
+
 ## Opening book
 
 Both bots can play directly from [49 opening lines](openings.js). The book matches the exact move sequence and randomly selects a continuation, weighted by how many lines include it. Legal book moves are shared across difficulty settings.

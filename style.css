@@ -209,3 +209,13 @@ main>section{container-type:inline-size}
   #top .clock{font-size:15px;padding-inline:4px}
   #top .game-summary strong{max-width:105px}
 }
+
+#actions:not([hidden]){display:flex;gap:10px;margin-top:10px}
+#actions button{padding:0 4px;font-size:13px}
+#resign{color:#ffaaa4}
+[data-theme=light] #resign{color:#a72922}
+#acceptResign,#resign:enabled:hover{background:#af3029;color:white;border-color:#af3029}
+#acceptResign:hover{background:#942720}
+#drawReply{margin:10px 0 0;font-size:13px;color:var(--accent)}
+#confirmResign{width:350px}
+#confirmResign p{color:var(--muted)}
