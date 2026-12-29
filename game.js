@@ -14,6 +14,114 @@ let failed, decision, drawReply
 let waiting = true
 const moves = []
 
+const evaluation = el('evaluation')
+const meter = el('meter')
+let analyst, requested, running, ready, position, estimate
+evaluation.checked = read('evaluation', ['true','false']) !== 'false'
+
+function paintScore() {
+  const whiteBelow = board.orientation() === 'white'
+  const value = estimate?.value ?? 0
+  const share = estimate?.mate ? 50 + 50 * Math.sign(value) : 50 + 49 * Math.tanh(value / 500)
+  if (estimate) meter.style.setProperty('--white', share + '%')
+  meter.classList.toggle('flipped', !whiteBelow)
+  const sign = !estimate?.mate && Math.abs(value) < 5 ? '' : value > 0 ? '+' : value < 0 ? '−' : ''
+  const number = (Math.abs(value) / 100).toFixed(1)
+  const label = estimate?.finished ? t('Matt', 'Mate') : !estimate ? '…' : estimate.mate ? sign + 'M' + Math.abs(value)
+    : sign + t(number.replace('.', ','), number)
+  const detail = estimate?.finished ? color(value > 0 ? 'w' : 'b') + t(' · Schachmatt', ' · Checkmate') : estimate?.mate ? color(value > 0 ? 'w' : 'b') + t(' · Matt in ', ' · Mate in ') + Math.abs(value)
+    : label
+  meter.title = t('Stellungsbewertung', 'Position evaluation') + ' · ' + detail
+  meter.setAttribute('aria-label', meter.title)
+  meter.lastElementChild.textContent = label
+  if (estimate) meter.classList.toggle('black-leads', value < 0)
+  el('evaluationValue').textContent = label
+  el('evaluationValue').title = meter.title
+}
+
+function scoreInfo(data, side) {
+  if (!evaluation.checked || !data.startsWith('info ') || /lowerbound|upperbound/.test(data)) return
+  const match = data.match(/\bscore (cp|mate) (-?\d+)/)
+  if (!match || /multipv (?!1\b)/.test(data)) return
+  const depth = Number(data.match(/\bdepth (\d+)/)?.[1])
+  if (depth < 5 && match[1] !== 'mate') return
+  const value = Number(match[2]) * (side === 'w' ? 1 : -1)
+  const mate = match[1] === 'mate'
+  if (estimate?.value === value && estimate.mate === mate) return
+  estimate = {mate, value}
+  paintScore()
+}
+
+function releaseAnalyst() {
+  analyst?.terminate()
+  analyst = running = ready = null
+}
+
+function analyse() {
+  if (!requested || running || !ready) return
+  running = requested
+  analyst.postMessage('position startpos moves ' + running.line)
+  analyst.postMessage('go depth 12')
+}
+
+function evaluatePosition() {
+  const enabled = evaluation.checked
+  meter.hidden = el('evaluationValue').hidden = !enabled
+  document.documentElement.classList.toggle('with-evaluation', enabled)
+  requested = null
+  if (!enabled) {
+    releaseAnalyst()
+    return
+  }
+  const line = moves.join(' ')
+  if (position !== line) {
+    position = line
+    estimate = line ? null : {value:0}
+  }
+  if (game.isCheckmate()) estimate = {mate:true, finished:true, value:game.turn() === 'w' ? -1 : 1}
+  else if (game.isDraw() || decision === 'agreement') estimate = {value:0}
+  else if (line && (paused || over() || human === game.turn())) {
+    requested = {line, side:game.turn()}
+  }
+  paintScore()
+  if (running) analyst.postMessage('stop')
+  if (!requested) return
+  if (analyst) return analyse()
+  try {
+    const worker = new Worker('vendor/stockfish-18-lite-single.js')
+    analyst = worker
+    worker.onerror = () => {
+      if (worker === analyst) {
+        releaseAnalyst()
+        if (!estimate) el('evaluationValue').textContent = '—'
+      }
+    }
+    worker.onmessage = ({data}) => {
+      if (worker !== analyst) return
+      if (data === 'uciok') worker.postMessage('isready')
+      if (data === 'readyok') {
+        ready = true
+        analyse()
+      }
+      if (running && running === requested) scoreInfo(data, running.side)
+      if (data.startsWith('bestmove ')) {
+        if (running === requested) requested = null
+        running = null
+        analyse()
+      }
+    }
+    worker.postMessage('uci')
+  } catch {
+    releaseAnalyst()
+    el('evaluationValue').textContent = '—'
+  }
+}
+
+evaluation.onchange = () => {
+  save('evaluation', evaluation.checked)
+  evaluatePosition()
+}
+
 function strengthLabel(value) {
   return value === 'unlimited' ? t('Unbegrenzt', 'Unlimited') : value + ' Elo'
 }
@@ -251,6 +359,7 @@ function setup(settings, previewOnly = false) {
   el('moves').textContent = ''
   clock = new ChessClock(base, bonus)
   if (waiting) {
+    evaluatePosition()
     clock.pause(clock.at)
     updateDisplay()
     return
@@ -266,6 +375,7 @@ el('start').onclick = () => {
 }
 el('flip').onclick = () => {
   board.flip()
+  paintScore()
   save('orientation.' + (human || 'bots'), board.orientation())
   saveGame()
   render()
@@ -352,6 +462,7 @@ function render() {
   }
 }
 function localize() {
+  paintScore()
   translateControls()
   for (const id of ['w', 'b']) {
     for (const option of el(id).options) option.textContent = strengthLabel(option.value)
@@ -495,6 +606,7 @@ function updateDisplay() {
   render()
 }
 function refresh(showResult = true) {
+  evaluatePosition()
   updateDisplay()
   if (over()) {
     clearInterval(ticker)
@@ -586,6 +698,7 @@ function think(side) {
       if (worker !== workers[side] || side !== game.turn()) return
       if (data === 'uciok') worker.postMessage('isready')
       if (data === 'readyok') search()
+      scoreInfo(data, side)
       if (data.startsWith('bestmove ')) {
         clearTimeout(timer)
         const uci = data.split(' ')[1]

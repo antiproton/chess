@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.20';
+$version = '0.1.21';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -25,7 +25,10 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <main>
 <section aria-label="Schachbrett">
 <div id="top" class="player"></div>
+<div class="board-row">
+<div id="meter" role="img" hidden><div></div><b aria-hidden="true"></b></div>
 <div id="board"></div>
+</div>
 <div id="bottom" class="player"></div>
 </section>
 <aside>
@@ -55,6 +58,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <button id="offerDraw" disabled><span data-en="Offer draw">Remis anbieten</span></button>
 <button id="resign" disabled><span data-en="Resign">Aufgeben</span></button>
 </div>
+<label class="sound eval-control"><input type="checkbox" id="evaluation"><span data-en="Position evaluation">Stellungsbewertung</span><output id="evaluationValue" for="evaluation"></output></label>
 <p id="drawReply" role="status" hidden></p>
 </section>
 <section class="panel log">

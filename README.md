@@ -28,6 +28,14 @@ You can pause the game, flip the board, toggle sound and expand **Move history**
 
 Export a PGN before closing the tab if you want to keep a permanent record. Recovery requires session storage and does not sync across devices. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
 
+## Position evaluation
+
+The bar to the left of the board follows its orientation. A larger white segment and a positive score favor White. A negative score favors Black. Scores are in pawn units. For example, **−1.5** means Black has an estimated advantage of one and a half pawns, and **+M3** means White can force mate in three moves.
+
+During bot turns the bar uses Stockfish’s search output. Book moves can pass without an evaluation. On your turn or while paused, a separate depth-12 search evaluates the position. The bar keeps its last split while the number shows **…**. These estimates can vary with search depth and playing strength.
+
+Use **Position evaluation** in Game controls to hide or restore the bar. Your browser remembers the setting. The default is set by `defaults.evaluation` in `config.php`.
+
 ## Resigning and offering a draw
 
 In **Human vs Bot**, select **Resign** and confirm to concede the game. You can also select **Offer draw** on your turn. Your clock keeps running while Stockfish evaluates the position. Moving withdraws a pending offer. If the bot declines, you can offer again on your next turn.

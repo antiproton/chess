@@ -7,6 +7,7 @@ return [
     'defaults' => [
         'theme' => 'dark',       // dark = Nacht, light = Tag
         'language' => 'de',       // de oder en
+        'evaluation' => true,
         'sound' => true,          // true = Ton an, false = aus
         'mode' => 'human',        // human = Mensch gegen Bot, bots = Bot gegen Bot
         'side' => 'w',            // w = Weiß, b = Schwarz
