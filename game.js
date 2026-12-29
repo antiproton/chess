@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.13
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.14
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.14  Ergebnisfenster und bleibende Ergebnisanzeige nach jedem Partieende.
  * 29.12.2026  0.1.13  Laufende Spielart und Bedenkzeit neben der oberen Uhr anzeigen.
  * 29.12.2026  0.1.12  Stockfish mit Restzeiten und Zuschlägen starten und Züge sofort ausführen.
  * 29.12.2026  0.1.10  Spieler, Elo und Uhren neu angeordnet. Brett an verfügbare Fläche angepasst.
@@ -17,7 +18,7 @@
  * 29.12.2026 09:21:07  0.1.1  Zugtempo, Übersetzungen und Ton integriert.
  * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
  */
-import { ChessClock, formatTime } from './clock.js?v=0.1.9'
+import { ChessClock, formatTime } from './clock.js?v=0.1.14'
 import { Chess } from './vendor/chess.js'
 
 import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.12'
@@ -129,7 +130,7 @@ function over() {
 function drawClocks(state = clock.snapshot()) {
   for (const side of ['w', 'b']) {
     const display = el('clock-' + side)
-    const value = formatTime(state[side], state.countUp)
+    const value = formatTime(state[side], state.countUp, t(',', '.'))
     if (display.textContent !== value) display.textContent = value
     const low = !state.countUp && state[side] < config.clock.warningSeconds * 1000
     display.classList.toggle('low', low)
@@ -147,15 +148,12 @@ function checkTime(at = performance.now()) {
   if (!state.countUp && state.active && !state[state.active]) {
     flagged = state.active
     clock.pause(at)
-    clearInterval(ticker)
-    stop()
     selected = pending = null
     if (drag) drag.piece.style.cssText = ''
     drag = null
     if (el('promotion').open) el('promotion').close()
-    game.header('Result', flagged === 'w' ? '0-1' : '1-0', 'Termination', 'time forfeit')
     playSound('end')
-    updateDisplay()
+    refresh()
     return false
   }
   drawClocks(state)
@@ -281,6 +279,28 @@ function localize() {
   }
   updateDisplay()
 }
+function resultDetails() {
+  const loser = flagged || (game.isCheckmate() ? game.turn() : null)
+  if (loser) {
+    const winner = loser === 'w' ? 'b' : 'w'
+    return {
+      score: winner === 'w' ? '1–0' : '0–1',
+      pgn: winner === 'w' ? '1-0' : '0-1',
+      outcome: color(winner) + t(' gewinnt', ' wins'),
+      reason: flagged ? t('Zeitüberschreitung', 'Time expired') : t('Schachmatt', 'Checkmate')
+    }
+  }
+  let reason = t('50-Züge-Regel', '50-move rule')
+  if (game.isStalemate()) reason = t('Patt', 'Stalemate')
+  else if (game.isThreefoldRepetition()) reason = t('Stellungswiederholung', 'Threefold repetition')
+  else if (game.isInsufficientMaterial()) reason = t('Zu wenig Material', 'Insufficient material')
+  return {score:'½–½', pgn:'1/2-1/2', outcome:t('Remis', 'Draw'), reason}
+}
+el('newGame').onclick = () => {
+  el('result').close()
+  el('start').click()
+}
+
 function updateDisplay() {
   const side = game.turn()
   const finished = over()
@@ -293,15 +313,12 @@ function updateDisplay() {
   if (game.inCheck()) message += t(' · Schach', ' · Check')
   if (paused) message = t('Partie pausiert', 'Game paused')
   if (failed) message = t('Stockfish-Fehler · Mit Fortsetzen erneut versuchen', 'Stockfish error · Press Resume to retry')
-  if (flagged) {
-    const winner = color(flagged === 'w' ? 'b' : 'w')
-    message = t('Zeit abgelaufen · ', 'Time expired · ') + winner + t(' gewinnt', ' wins')
-  } else if (finished) {
-    if (game.isCheckmate()) message = t('Schachmatt · ', 'Checkmate · ') + color(last.color) + t(' gewinnt', ' wins')
-    else if (game.isStalemate()) message = t('Remis · Patt', 'Draw · Stalemate')
-    else if (game.isThreefoldRepetition()) message = t('Remis · Stellungswiederholung', 'Draw · Threefold repetition')
-    else if (game.isInsufficientMaterial()) message = t('Remis · Zu wenig Material', 'Draw · Insufficient material')
-    else message = t('Remis · 50-Züge-Regel', 'Draw · 50-move rule')
+  if (finished) {
+    const {score, outcome, reason} = resultDetails()
+    el('score').textContent = score
+    el('outcome').textContent = outcome
+    el('reason').textContent = reason
+    message = score + ' · ' + outcome + ' · ' + reason
   }
   el('status').dataset.state = finished ? 'end' : paused ? 'paused' : side
   el('status').textContent = message
@@ -312,8 +329,9 @@ function refresh() {
   if (over()) {
     clearInterval(ticker)
     stop()
-    if (flagged) return
-    game.header('Result', game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : '1/2-1/2')
+    game.header('Result', resultDetails().pgn)
+    if (flagged) game.header('Termination', 'time forfeit')
+    el('result').showModal()
   } else if (!paused && game.turn() !== human) {
     think(game.turn())
   }

@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.13
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.14
 Change history (Europe/Berlin)
+2026-12-29  0.1.14  Documented game results and the final ten seconds.
 2026-12-29  0.1.13  Documented the current game mode and time control above the board.
 2026-12-29  0.1.12  Documented automatic Stockfish time management.
 2026-12-29  0.1.10  Added a preview and instructions for switching themes.
@@ -50,7 +51,9 @@ The upper player row shows the current game mode and time control. Choose a time
 
 Timed presets are 1+0, 3+2, 5+0, 10+0, 15+10 and 60+30. For example, 3+2 gives each side three minutes plus two seconds after each completed move. **Custom** lets you set minutes, seconds and an increment.
 
-White's clock starts when the game begins. Stockfish allocates its own thinking time using both remaining clock times and the increment. The board plays the engine’s move immediately. In unlimited games, the engine receives a fresh virtual clock of 30 seconds for each search so it can still manage its time. This does not limit either player’s clock. Both clocks stop during a pause and at the end of the game. In timed games, below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. Running out of time loses the game. The PGN includes the time control and result.
+White's clock starts when the game begins. Stockfish allocates its own thinking time using both remaining clock times and the increment. The board plays the engine’s move immediately. In unlimited games, the engine receives a fresh virtual clock of 30 seconds for each search so it can still manage its time. This does not limit either player’s clock. Both clocks stop during a pause and at the end of the game. In timed games, below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. The countdown shows tenths of a second for the final ten seconds. Running out of time loses the game. The PGN includes the time control and result.
+
+At game end, the result window shows the score (White first) and reason. Choose **View board** to inspect the final position and export the PGN, or **New game** to play again.
 
 The browser remembers the selected control across reloads. A reload starts new clocks. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
 

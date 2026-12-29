@@ -3,8 +3,9 @@
  * Web Chess | index.php
  * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.13
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.14
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.14  Zweisprachiges Ergebnisfenster ergänzt.
  * 29.12.2026  0.1.13  Versionsstand für die Spielartanzeige aktualisiert.
  * 29.12.2026  0.1.12  Zugzeitregler entfernt und Tonschalter neben die Überschrift gesetzt.
  * 29.12.2026  0.1.11  Versionsstand für das größere Brett aktualisiert.
@@ -20,7 +21,7 @@
  * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
  * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
  */
-$version = '0.1.13';
+$version = '0.1.14';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -84,6 +85,19 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess"><span data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</span></a></footer>
 </aside>
 </main>
+<dialog id="result" aria-labelledby="outcome" aria-describedby="reason">
+<h2 id="outcome"></h2>
+<div class="scoreline">
+<span><img src="pieces/wK.png" alt=""><span data-en="White">Weiß</span></span>
+<strong id="score"></strong>
+<span><img src="pieces/bK.png" alt=""><span data-en="Black">Schwarz</span></span>
+</div>
+<p id="reason"></p>
+<form method="dialog">
+<button autofocus><span data-en="View board">Zum Brett</span></button>
+<button type="button" id="newGame"><span data-en="New game">Neue Partie</span></button>
+</form>
+</dialog>
 <dialog id="promotion"><h2><span data-en="Pawn promotion">Bauernumwandlung</span></h2><form method="dialog"><button value="q"><span data-en="Queen">Dame</span></button><button value="r"><span data-en="Rook">Turm</span></button><button value="b"><span data-en="Bishop">Läufer</span></button><button value="n"><span data-en="Knight">Springer</span></button></form></dialog>
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/chessboard-1.0.0.min.js"></script>
