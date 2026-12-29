@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online Schach – Web Chess</title>
+<link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><img src="pieces/wN.png" alt=""> Online Schach</div><small>WEB CHESS &nbsp; / &nbsp; 0.1.0</small></header>
+<main>
+<section aria-label="Schachbrett">
+<div id="top" class="player"></div>
+<div id="board"></div>
+<div id="bottom" class="player"></div>
+</section>
+<aside>
+<section class="panel">
+<h1>Spielsteuerung</h1>
+<div class="tabs"><button id="human">Mensch vs Bot</button><button id="bots">Bot vs Bot</button></div>
+<div id="settings">
+<label id="color">Meine Farbe<select id="side"><option value="w">Weiß</option><option value="b">Schwarz</option></select></label>
+<label id="whiteLevel">Bot Weiß<select id="w"></select></label>
+<label id="blackLevel">Bot Schwarz<select id="b"></select></label>
+</div>
+<button id="start">Neue Partie</button>
+<div class="tools"><button id="flip">⇅ Brett drehen</button><button id="pause">Pause</button></div>
+</section>
+<section class="panel log">
+<div id="status" role="status"></div>
+<h2>Zugverlauf <button id="save" title="Partie speichern">PGN ↓</button></h2>
+<div id="moves"></div>
+</section>
+<footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess">Quellcode &amp; Lizenzen</a></footer>
+</aside>
+</main>
+<dialog id="promotion"><h2>Bauernumwandlung</h2><form method="dialog"><button value="q">Dame</button><button value="r">Turm</button><button value="b">Läufer</button><button value="n">Springer</button></form></dialog>
+<script src="vendor/jquery.min.js"></script>
+<script src="vendor/chessboard-1.0.0.min.js"></script>
+<script type="module" src="game.js"></script>
+</body></html>

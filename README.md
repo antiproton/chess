@@ -1,2 +1,15 @@
-# chess
+# Web Chess · Online Schach 0.1.0
 
+Play either side against Stockfish 18 Lite or watch two independently configured engines play. German interface, tap or drag moves, pause, flip the board and export PGN. Mode and color apply on **Neue Partie**. Each bot reads its skill setting before searching. Refreshing clears the game.
+
+## Run
+
+Clone the repository into XAMPP's htdocs/chess folder, start Apache and visit http://localhost/chess/ or serve the folder with any static HTTP server. Serve .wasm as application/wasm. No build, external CDN, PHP or database required. Opening index.html via file URLs will block browser workers.
+
+## Sources and licenses
+
+Web Chess is distributed under GPLv3 (LICENSE). Runtime files are included. The npm lockfile records their upstream packages.
+
+- Stockfish.js 18.0.0, single-thread Lite build, GPLv3. [Corresponding upstream source and build instructions](https://github.com/nmrugg/stockfish.js/tree/3f5d4d17bee569cbec41d5f6abed23717eb17c01). Worker and WASM from stockfish/src.
+- [Chessboard.js](https://chessboardjs.com/) 1.0.0 and jQuery 3.7.1 (MIT), [chess.js](https://github.com/jhlywa/chess.js) 1.4.0 (BSD-2-Clause). See vendor/NOTICES.txt.
+- Wikipedia chess pieces by Cburnett from stockfish/examples/img/chesspieces/wikipedia, shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Original set](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard).

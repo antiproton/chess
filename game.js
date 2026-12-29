@@ -1,0 +1,204 @@
+import { Chess } from './vendor/chess.js'
+
+const el = id => document.getElementById(id)
+const color = { w: 'Weiß', b: 'Schwarz' }
+const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piece}.png' })
+let game, human, paused, selected, drag, timer, last, pending, botMode = false
+let workers = {}
+const moves = []
+
+for (const side of ['w', 'b']) {
+  for (const n of [0, 3, 6, 10, 15, 20]) el(side).add(new Option('Stufe ' + n, n))
+  el(side).value = '6'
+}
+function configure(bots) {
+  botMode = bots
+  el('human').setAttribute('aria-pressed', !bots)
+  el('bots').setAttribute('aria-pressed', bots)
+  el('color').hidden = bots
+  el('whiteLevel').hidden = !bots && el('side').value === 'w'
+  el('blackLevel').hidden = !bots && el('side').value === 'b'
+}
+el('human').onclick = () => configure(false)
+el('bots').onclick = () => configure(true)
+el('side').onchange = () => configure(false)
+
+function stop() {
+  clearTimeout(timer)
+  Object.values(workers).forEach(worker => worker.terminate())
+  workers = {}
+}
+function name(side) {
+  return side === human ? 'Du' : 'Stockfish · Stufe ' + el(side).value
+}
+function start() {
+  stop()
+  game = new Chess()
+  human = botMode ? null : el('side').value
+  paused = false
+  last = selected = pending = null
+  moves.length = 0
+  game.header('White', name('w'), 'Black', name('b'))
+  board.orientation(human === 'b' ? 'black' : 'white')
+  board.position(game.fen(), false)
+  el('moves').textContent = 'Noch keine Züge'
+  refresh()
+}
+el('start').onclick = () => {
+  if (!moves.length || game.isGameOver() || confirm('Aktuelle Partie beenden und neu starten?')) start()
+}
+el('flip').onclick = () => { board.flip(); render() }
+el('pause').onclick = () => {
+  paused = !paused
+  selected = null
+  stop()
+  refresh()
+}
+el('save').onclick = () => {
+  const link = document.createElement('a')
+  link.download = 'web-chess.pgn'
+  link.href = URL.createObjectURL(new Blob([game.pgn()], {type:'application/x-chess-pgn'}))
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+}
+
+function render() {
+  const whiteBelow = board.orientation() === 'white'
+  for (const side of ['w','b']) {
+    const row = el((side === 'w') === whiteBelow ? 'bottom' : 'top')
+    row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png">' + name(side) + ' · ' + color[side]
+    row.classList.toggle('active', !paused && !game.isGameOver() && game.turn() === side)
+  }
+  const targets = selected ? game.moves({square:selected, verbose:true}).map(m => m.to) : []
+  for (const square of el('board').querySelectorAll('[data-square]')) {
+    const key = square.dataset.square
+    square.classList.toggle('last', key === last?.from || key === last?.to)
+    square.classList.toggle('chosen', key === selected)
+    square.classList.toggle('target', targets.includes(key))
+  }
+}
+function refresh() {
+  const side = game.turn()
+  const over = game.isGameOver()
+  el('pause').disabled = over
+  el('pause').textContent = paused ? 'Fortsetzen' : 'Pause'
+  el('save').disabled = !moves.length
+  let message = color[side] + ' ist am Zug' + (game.inCheck() ? ' · Schach' : '')
+  if (paused) message = 'Partie pausiert'
+  if (over) {
+    stop()
+    const mate = game.isCheckmate()
+    game.header('Result', mate ? (side === 'w' ? '0-1' : '1-0') : '1/2-1/2')
+    message = mate ? 'Schachmatt · ' + color[last.color] + ' gewinnt' :
+      game.isStalemate() ? 'Remis · Patt' : game.isThreefoldRepetition() ?
+        'Remis · Stellungswiederholung' : game.isInsufficientMaterial() ?
+          'Remis · Zu wenig Material' : 'Remis · 50-Züge-Regel'
+  }
+  el('status').textContent = message
+  render()
+  if (!paused && !over && side !== human) timer = setTimeout(() => think(side), 470)
+}
+function play(move) {
+  last = game.move(move)
+  selected = null
+  moves.push(last.from + last.to + (last.promotion || ''))
+  board.position(game.fen(), false)
+  const log = el('moves')
+  if (moves.length === 1) log.textContent = ''
+  if (last.color === 'w') {
+    const row = document.createElement('div')
+    row.textContent = Math.ceil(moves.length / 2) + '.'
+    log.append(row)
+  }
+  const cell = document.createElement('span')
+  cell.textContent = last.san
+  log.lastChild.append(cell)
+  log.scrollTop = log.scrollHeight
+  refresh()
+}
+
+function think(side) {
+  const fail = () => {
+    stop()
+    paused = true
+    refresh()
+    el('status').textContent = 'Stockfish-Fehler · Mit Fortsetzen erneut versuchen'
+  }
+  try {
+    let worker = workers[side]
+    const search = () => {
+      worker.postMessage('setoption name Skill Level value ' + el(side).value)
+      worker.postMessage('position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''))
+      worker.postMessage('go movetime 500')
+    }
+    const fresh = !worker
+    if (fresh) worker = workers[side] = new Worker('vendor/stockfish-18-lite-single.js')
+    worker.onerror = () => { if (workers[side] === worker) fail() }
+    worker.onmessage = ({data}) => {
+      if (worker !== workers[side] || side !== game.turn()) return
+      if (data === 'uciok') worker.postMessage('isready')
+      if (data === 'readyok') search()
+      if (data.startsWith('bestmove ')) {
+        clearTimeout(timer)
+        const uci = data.split(' ')[1]
+        try { play({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]}) }
+        catch { fail() }
+      }
+    }
+    timer = setTimeout(fail, 30000)
+    if (fresh) worker.postMessage('uci')
+    else search()
+  } catch { fail() }
+}
+
+function squareAt(e) {
+  return document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-square]')?.dataset.square
+}
+function attempt(to) {
+  const move = game.moves({square:selected, verbose:true}).find(m => m.to === to)
+  if (!move) { selected = null; render(); return }
+  if (!move.promotion) return play({from:selected, to})
+  pending = {from:selected, to}
+  el('promotion').returnValue = ''
+  el('promotion').showModal()
+}
+el('promotion').onclose = () => {
+  const promotion = el('promotion').returnValue
+  if (promotion && pending) play({...pending, promotion})
+  pending = null
+}
+
+const surface = el('board')
+surface.ondragstart = () => false
+surface.onpointerdown = e => {
+  if (e.button || drag || paused || game.turn() !== human || game.isGameOver()) return
+  const square = squareAt(e)
+  if (!square) return
+  if (game.get(square)?.color !== human) {
+    if (selected) attempt(square)
+    return
+  }
+  surface.setPointerCapture(e.pointerId)
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, repeat:selected === square,
+    piece:surface.querySelector('[data-square="' + square + '"] img')}
+  selected = square
+  render()
+}
+surface.onpointermove = e => {
+  if (drag?.id !== e.pointerId) return
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+  drag.piece.style.cssText = 'pointer-events:none;position:relative;z-index:5;transform:translate(' + dx + 'px,' + dy + 'px)'
+}
+surface.onpointerup = surface.onpointercancel = e => {
+  if (drag?.id !== e.pointerId) return
+  const {piece, repeat} = drag
+  drag = null
+  piece.style.cssText = ''
+  const to = squareAt(e)
+  if (!selected || paused || game.turn() !== human) return
+  if (to && to !== selected && e.type === 'pointerup') attempt(to)
+  else if (repeat) { selected = null; render() }
+}
+window.onresize = () => { board.resize(); render() }
+configure(false)
+start()
