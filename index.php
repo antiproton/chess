@@ -3,8 +3,9 @@
  * Web Chess | index.php
  * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.7
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.8  Zweisprachige Auswahl der Bedenkzeit ergänzt.
  * 29.12.2026  0.1.7  Weißen Springer als Favicon eingebunden.
  * 29.12.2026  0.1.6  Bot-Auswahl als Ziel-Elo gekennzeichnet.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
@@ -14,9 +15,9 @@
  * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
  * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
  */
-$version = '0.1.7';
+$version = '0.1.8';
 $config = require __DIR__ . '/config.php';
-$publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board']));
+$publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board', 'clock']));
 ?>
 <!doctype html>
 <html lang="de">
@@ -45,6 +46,15 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <label id="color"><span data-en="My color">Meine Farbe</span><select id="side"><option value="w" data-en="White">Weiß</option><option value="b" data-en="Black">Schwarz</option></select></label>
 <label id="whiteLevel"><span data-en="White · Target Elo">Weiß · Ziel-Elo</span><select id="w"></select></label>
 <label id="blackLevel"><span data-en="Black · Target Elo">Schwarz · Ziel-Elo</span><select id="b"></select></label>
+</div>
+<div class="time-settings">
+<label><span data-en="Time control · next game">Bedenkzeit · nächste Partie</span>
+<select id="timeControl"></select></label>
+<div id="customTime" hidden>
+<label><span data-en="Minutes">Minuten</span><input id="minutes" type="number" min="0" max="1440" required></label>
+<label><span data-en="Seconds">Sekunden</span><input id="secondsBase" type="number" min="0" max="59" required></label>
+<label><span data-en="+ sec/move">+ Sek./Zug</span><input id="increment" type="number" min="0" max="3600" required></label>
+</div>
 </div>
 <div class="preferences">
 <label for="speed"><span data-en="Bot move time">Zeit pro Bot-Zug</span> <output id="seconds" for="speed"></output></label>

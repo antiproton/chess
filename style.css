@@ -2,8 +2,9 @@
  * Web Chess | style.css
  * Darstellung von Schachbrett und Spielsteuerung
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.8  Digitale Uhren, Zeitnot und individuelle Zeitwahl gestaltet.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Brettfarben auf CSS-Variablen umgestellt.
  * 29.12.2026 09:33:59  0.1.3  Schalter für den Zugverlauf gestaltet.
@@ -87,3 +88,17 @@ header small{margin-left:auto}
 #toggleMoves::after{content:"";width:7px;height:7px;border:solid #366a96;border-width:0 2px 2px 0;transform:rotate(-45deg)}
 #toggleMoves[aria-expanded=true]::after{transform:rotate(45deg) translate(-2px,-2px)}
 #moves:not([hidden]){margin-top:10px}
+.time-settings{margin-bottom:16px}
+#customTime:not([hidden]){display:flex;gap:8px;margin-top:10px}
+#customTime label{min-width:0;font-size:12px}
+#customTime input{display:block;width:100%;margin-top:5px;border:1px solid #dae1da;border-radius:8px;padding:8px;color:inherit;font:inherit}
+.clock{order:2;margin-left:auto;border-radius:7px;background:#dfe7ed;color:#274767;min-width:5ch;text-align:center;padding:5px 12px;font:700 20px/1.15 monospace;font-variant-numeric:tabular-nums}
+.active .clock{background:#245d8c;color:white}
+.clock.low{background:#ffe0dc;color:#a21c15}
+.active .clock.low,.clock.expired{background:#b62921;color:white}
+.player:has(.clock) .player-name{min-width:0}
+@media(max-width:520px){
+.player{font-size:13px;gap:6px;min-height:44px;height:auto}
+.player img{width:24px}
+.clock{font-size:17px;padding:5px 8px}
+.active:after{flex-shrink:0}}

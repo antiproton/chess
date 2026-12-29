@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.6
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.8  Zeitkontrolle, Zeitüberschreitung und PGN-Ergebnis integriert.
  * 29.12.2026  0.1.6  Ziel-Elo je Bot an Stockfish übergeben und bisherige Stufen übernehmen.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Engine-Zeiten und Spielvorgaben aus der Konfiguration übernommen.
@@ -12,9 +13,10 @@
  * 29.12.2026 09:21:07  0.1.1  Zugtempo, Übersetzungen und Ton integriert.
  * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
  */
+import { ChessClock, formatTime } from './clock.js?v=0.1.8'
 import { Chess } from './vendor/chess.js'
 
-import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.5'
+import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.8'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
@@ -87,7 +89,92 @@ function stop() {
 function name(side) {
   return side === human ? t('Du', 'You') : 'Stockfish · ' + strengthLabel(el(side).value)
 }
-function start() {
+const controls = el('timeControl')
+const presets = config.clock.presets
+const fields = {minutes:el('minutes'), seconds:el('secondsBase'), increment:el('increment')}
+let clock, flagged, ticker
+const warned = new Set()
+
+function translateControls() {
+  const previous = controls.value || read('timeControl', ['off', ...Object.keys(presets), 'custom'])
+  controls.replaceChildren(new Option(t('Unbegrenzt', 'Unlimited'), 'off'))
+  for (const [id, [base, bonus, de, en]] of Object.entries(presets)) {
+    const duration = base % 60 ? base + ' s' : base / 60 + ' min'
+    controls.add(new Option(t(de, en) + ' · ' + duration + ' + ' + bonus + ' s', id))
+  }
+  controls.add(new Option(t('Individuell', 'Custom'), 'custom'))
+  controls.value = previous
+  el('customTime').hidden = controls.value !== 'custom'
+}
+controls.onchange = () => {
+  save('timeControl', controls.value)
+  el('customTime').hidden = controls.value !== 'custom'
+}
+for (const [key, field] of Object.entries(fields)) {
+  field.value = read(key)
+  if (!field.validity.valid) field.value = config.defaults[key]
+  field.oninput = () => {
+    fields.seconds.setCustomValidity('')
+    if (key === 'increment') {
+      if (field.validity.valid) save(key, field.value)
+    } else if (fields.minutes.validity.valid && fields.seconds.validity.valid &&
+               fields.minutes.valueAsNumber + fields.seconds.valueAsNumber > 0) {
+      save('minutes', fields.minutes.value)
+      save('seconds', fields.seconds.value)
+    }
+  }
+}
+function timeSettings() {
+  if (controls.value !== 'custom') return presets[controls.value] || [0, 0]
+  const base = fields.minutes.valueAsNumber * 60 + fields.seconds.valueAsNumber
+  fields.seconds.setCustomValidity(base === 0 ? t('Mindestens eine Sekunde wählen.', 'Choose at least one second.') : '')
+  for (const field of Object.values(fields)) if (!field.reportValidity()) return null
+  return [base, fields.increment.valueAsNumber]
+}
+function over() {
+  return Boolean(flagged) || game.isGameOver()
+}
+function drawClocks(state = clock.snapshot()) {
+  for (const side of ['w', 'b']) {
+    const display = el('clock-' + side)
+    const value = formatTime(state[side])
+    if (display.textContent !== value) display.textContent = value
+    const low = state[side] < config.clock.warningSeconds * 1000
+    display.classList.toggle('low', low)
+    display.classList.toggle('expired', flagged === side)
+    if (!low) warned.delete(side)
+    if (low && state.active === side && state[side] && !warned.has(side)) {
+      warned.add(side)
+      playSound('warning')
+    }
+  }
+}
+function checkTime(at = performance.now()) {
+  if (!clock || flagged) return !flagged
+  const state = clock.snapshot(at)
+  if (state.active && !state[state.active]) {
+    flagged = state.active
+    clock.pause(at)
+    clearInterval(ticker)
+    stop()
+    selected = pending = null
+    if (drag) drag.piece.style.cssText = ''
+    drag = null
+    if (el('promotion').open) el('promotion').close()
+    game.header('Result', flagged === 'w' ? '0-1' : '1-0', 'Termination', 'time forfeit')
+    playSound('end')
+    updateDisplay()
+    return false
+  }
+  drawClocks(state)
+  return true
+}
+
+function start(settings) {
+  const [base, bonus] = settings
+  clearInterval(ticker)
+  flagged = drag = null
+  warned.clear()
   stop()
   game = new Chess()
   human = botMode ? null : el('side').value
@@ -98,10 +185,17 @@ function start() {
   board.orientation(read('orientation.' + (human || 'bots'), ['white', 'black']))
   board.position(game.fen(), false)
   el('moves').textContent = ''
+  clock = base ? new ChessClock(base, bonus) : null
+  if (clock) {
+    game.header('TimeControl', base + '+' + bonus)
+    ticker = setInterval(() => checkTime(), 100)
+  }
   refresh()
 }
 el('start').onclick = () => {
-  if (!moves.length || game.isGameOver() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) start()
+  const settings = timeSettings()
+  if (!settings) return
+  if (!moves.length || over() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) start(settings)
 }
 el('flip').onclick = () => {
   board.flip()
@@ -109,6 +203,10 @@ el('flip').onclick = () => {
   render()
 }
 el('pause').onclick = () => {
+  const at = performance.now()
+  if (!checkTime(at) || over()) return
+  if (paused) clock?.resume(game.turn())
+  else clock?.pause(at)
   failed = false
   paused = !paused
   selected = null
@@ -140,9 +238,19 @@ function render() {
   const whiteBelow = board.orientation() === 'white'
   for (const side of ['w','b']) {
     const row = el((side === 'w') === whiteBelow ? 'bottom' : 'top')
-    row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png">' + name(side) + ' · ' + color(side)
-    row.classList.toggle('active', !paused && !game.isGameOver() && game.turn() === side)
+    row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png"><span class="player-name"></span>'
+    row.lastChild.textContent = name(side) + ' · ' + color(side)
+    if (clock) {
+      const display = document.createElement('span')
+      display.className = 'clock'
+      display.id = 'clock-' + side
+      display.setAttribute('role', 'timer')
+      display.setAttribute('aria-label', color(side))
+      row.append(display)
+    }
+    row.classList.toggle('active', !paused && !over() && game.turn() === side)
   }
+  if (clock) drawClocks()
   const targets = selected ? game.moves({square:selected, verbose:true}).map(m => m.to) : []
   for (const square of el('board').querySelectorAll('[data-square]')) {
     const key = square.dataset.square
@@ -152,6 +260,7 @@ function render() {
   }
 }
 function localize() {
+  translateControls()
   for (const id of ['w', 'b']) {
     for (const option of el(id).options) option.textContent = strengthLabel(option.value)
   }
@@ -159,16 +268,19 @@ function localize() {
 }
 function updateDisplay() {
   const side = game.turn()
-  const over = game.isGameOver()
+  const finished = over()
   if (!moves.length) el('moves').textContent = t('Noch keine Züge', 'No moves yet')
-  el('pause').disabled = over
+  el('pause').disabled = finished
   el('pause').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
-  el('save').disabled = !moves.length
+  el('save').disabled = !moves.length && !flagged
   let message = color(side) + t(' ist am Zug', ' to move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
   if (paused) message = t('Partie pausiert', 'Game paused')
   if (failed) message = t('Stockfish-Fehler · Mit Fortsetzen erneut versuchen', 'Stockfish error · Press Resume to retry')
-  if (over) {
+  if (flagged) {
+    const winner = color(flagged === 'w' ? 'b' : 'w')
+    message = t('Zeit abgelaufen · ', 'Time expired · ') + winner + t(' gewinnt', ' wins')
+  } else if (finished) {
     if (game.isCheckmate()) message = t('Schachmatt · ', 'Checkmate · ') + color(last.color) + t(' gewinnt', ' wins')
     else if (game.isStalemate()) message = t('Remis · Patt', 'Draw · Stalemate')
     else if (game.isThreefoldRepetition()) message = t('Remis · Stellungswiederholung', 'Draw · Threefold repetition')
@@ -180,8 +292,10 @@ function updateDisplay() {
 }
 function refresh() {
   updateDisplay()
-  if (game.isGameOver()) {
+  if (over()) {
+    clearInterval(ticker)
     stop()
+    if (flagged) return
     game.header('Result', game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : '1/2-1/2')
   } else if (!paused && game.turn() !== human) {
     turnStart = performance.now()
@@ -189,8 +303,11 @@ function refresh() {
   }
 }
 function play(move) {
+  const at = performance.now()
+  if (paused || over() || !checkTime(at)) return
   last = game.move(move)
-  playSound(game.isGameOver() ? 'end' : game.inCheck() ? 'check' : last.captured ? 'capture' : 'move')
+  clock?.complete(last.color, at, game.isGameOver())
+  playSound(over() ? 'end' : game.inCheck() ? 'check' : last.captured ? 'capture' : 'move')
   selected = null
   moves.push(last.from + last.to + (last.promotion || ''))
   board.position(game.fen(), false)
@@ -210,6 +327,9 @@ function play(move) {
 
 function think(side) {
   const fail = () => {
+    const at = performance.now()
+    if (!checkTime(at)) return
+    clock?.pause(at)
     stop()
     failed = paused = true
     refresh()
@@ -266,7 +386,7 @@ el('promotion').onclose = () => {
 const surface = el('board')
 surface.ondragstart = () => false
 surface.onpointerdown = e => {
-  if (e.button || drag || paused || game.turn() !== human || game.isGameOver()) return
+  if (e.button || drag || paused || game.turn() !== human || over()) return
   const square = squareAt(e)
   if (!square) return
   if (game.get(square)?.color !== human) {
@@ -296,6 +416,7 @@ surface.onpointerup = surface.onpointercancel = e => {
 }
 window.onresize = () => { board.resize(); render() }
 configure(read('mode', ['human', 'bots']) === 'bots', false)
-start()
+translateControls()
+start(timeSettings() || [0, 0])
 localize()
 listen(localize, scheduleMove)

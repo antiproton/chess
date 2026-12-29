@@ -2,8 +2,9 @@
  * Web Chess | preferences.js
  * Sprache, Ton, Zugtempo und lokale Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.8  Doppelton bei Zeitnot ergänzt.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Konfigurationswerte und Brettfarben übernommen.
  * 29.12.2026 09:28:30  0.1.2  Speicherfunktionen für weitere Optionen freigegeben.
@@ -104,6 +105,11 @@ export function playSound(kind) {
     osc.connect(gain).connect(context.destination)
     osc.start(start)
     osc.stop(start + duration)
+  }
+  if (kind === 'warning') {
+    tap(1450, 0, 0.18, 0.18)
+    tap(1450, 0.2, 0.18, 0.18)
+    return
   }
   tap(kind === 'capture' ? 350 : 540, 0, 0.13, 0.24)
   tap(1320, 0, 0.04, 0.08)
