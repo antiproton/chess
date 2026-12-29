@@ -1,0 +1,64 @@
+<!--
+Web Chess | CHANGELOG.md
+Versionsverlauf und Dateiverzeichnis
+Projekt: antiproton/chess | Lizenz: GPL-3.0
+Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+Änderungsverlauf (Europe/Berlin)
+29.12.2026  0.1.5  Versionsverlauf und Dateiverzeichnis angelegt.
+-->
+
+# Web Chess – Versionsverlauf
+
+Die Zeitangaben beziehen sich auf die Aufnahme in dieses Projekt und auf die Änderungen in Git. Zeitzone ist Europa/Berlin. Bei übernommenen Dateien gelten die Urheber- und Lizenzangaben der Originale.
+
+| Version | Datum | Änderungen |
+|---|---|---|
+| 0.1.5 | 29.12.2026 | Dateiköpfe ergänzt und den bisherigen Versionsverlauf mit einem vollständigen Dateiverzeichnis dokumentiert. |
+| [0.1.4](https://github.com/antiproton/chess/commit/650d770e36b44f7a01a7c79b1b3fba72d50d0d00) | 29.12.2026 09:36:51 | Vorgaben für Spiel, Schachbrett und Engine in config.php zusammengeführt. |
+| [0.1.3](https://github.com/antiproton/chess/commit/9c69054537331f03040737b26c51c790f91d61a0) | 29.12.2026 09:33:59 | Startseite von index.html auf index.php umgestellt. Zugverlauf einklappbar gemacht. |
+| [0.1.2](https://github.com/antiproton/chess/commit/33ed3ce71a80f9863cfa576b810efe601637f155) | 29.12.2026 09:28:30 | Holzfelder und blauen Rahmen eingeführt. Spieloptionen bleiben beim Neuladen erhalten. |
+| [0.1.1](https://github.com/antiproton/chess/commit/cb9c10da45ea3fa0a76df4857a831ed0cc5329fb) | 29.12.2026 09:21:07 | Deutsch und Englisch, Zugtöne und einstellbares Bot-Tempo ergänzt. |
+| [0.1.0](https://github.com/antiproton/chess/commit/1ff472c33b1a77487f798afe1a0fd78e9254cb5f) | 29.12.2026 09:16:15 | Schachbrett, Stockfish 18 Lite, beide Spielmodi und PGN-Export eingerichtet. |
+| [Start](https://github.com/antiproton/chess/commit/4a705f163617d4288f731ca379580967112741f7) | 29.12.2026 09:04:40 | Repository mit README und Git-Einstellungen angelegt. |
+
+## Dateiverzeichnis
+
+Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Für Binärdateien, Bibliotheken, Lizenztexte und JSON-Dateien stehen die Angaben hier, damit ihre Originalformate erhalten bleiben.
+
+| Datei | Erstellt oder aufgenommen | Zuletzt geändert | Versionen mit Änderungen |
+|---|---|---|---|
+| [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5 |
+| [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.5 |
+| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5 |
+| [LICENSE](LICENSE) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5 |
+| [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5 |
+| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5 |
+| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5 |
+| [package-lock.json](package-lock.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [package.json](package.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/bB.png](pieces/bB.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/bK.png](pieces/bK.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/bN.png](pieces/bN.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/bP.png](pieces/bP.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/bQ.png](pieces/bQ.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/bR.png](pieces/bR.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/wB.png](pieces/wB.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/wK.png](pieces/wK.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/wN.png](pieces/wN.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/wP.png](pieces/wP.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/wQ.png](pieces/wQ.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [pieces/wR.png](pieces/wR.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [preferences.js](preferences.js) | 29.12.2026 09:21:07 | 29.12.2026 | 0.1.1, 0.1.2, 0.1.4, 0.1.5 |
+| [style.css](style.css) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5 |
+| [vendor/NOTICES.txt](vendor/NOTICES.txt) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [vendor/chess.js](vendor/chess.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [vendor/chessboard-1.0.0.min.css](vendor/chessboard-1.0.0.min.css) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [vendor/chessboard-1.0.0.min.js](vendor/chessboard-1.0.0.min.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [vendor/jquery.min.js](vendor/jquery.min.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [vendor/stockfish-18-lite-single.js](vendor/stockfish-18-lite-single.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+| [vendor/stockfish-18-lite-single.wasm](vendor/stockfish-18-lite-single.wasm) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
+
+## Pflege bei neuen Versionen
+
+Bei jeder Änderung das ursprüngliche Erstellungsdatum beibehalten, den Dateikopf aktualisieren und die Änderung mit Datum und Version ergänzen. Auch die Versionsübersicht und die betroffenen Zeilen im Dateiverzeichnis aktualisieren. Bei Umbenennungen den bisherigen Verlauf übernehmen.

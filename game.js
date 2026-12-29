@@ -1,6 +1,19 @@
+/*
+ * Web Chess | game.js
+ * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
+ * Projekt: antiproton/chess | Lizenz: GPL-3.0
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
+ * 29.12.2026 09:36:51  0.1.4  Engine-Zeiten und Spielvorgaben aus der Konfiguration übernommen.
+ * 29.12.2026 09:33:59  0.1.3  Zugverlauf ein- und ausblendbar gemacht.
+ * 29.12.2026 09:28:30  0.1.2  Spielmodus, Farbe, Spielstärken und Ausrichtung gespeichert.
+ * 29.12.2026 09:21:07  0.1.1  Zugtempo, Übersetzungen und Ton integriert.
+ * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
+ */
 import { Chess } from './vendor/chess.js'
 
-import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.4'
+import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.5'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')

@@ -1,4 +1,13 @@
 <?php
+/*
+ * Web Chess | config.php
+ * Zentrale Vorgaben für Spiel, Engine und Darstellung
+ * Projekt: antiproton/chess | Lizenz: GPL-3.0
+ * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
+ * 29.12.2026 09:36:51  0.1.4  Zentrale Einstellungen angelegt.
+ */
 // Web Chess – zentrale Einstellungen für XAMPP und Webserver.
 // Diese Werte sind im Browser sichtbar. Hier keine Zugangsdaten eintragen.
 return [

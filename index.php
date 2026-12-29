@@ -1,5 +1,18 @@
 <?php
-$version = '0.1.4';
+/*
+ * Web Chess | index.php
+ * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
+ * Projekt: antiproton/chess | Lizenz: GPL-3.0
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
+ * 29.12.2026 09:36:51  0.1.4  Einstellungen aus config.php eingebunden.
+ * 29.12.2026 09:33:59  0.1.3  In index.php umbenannt und Zugverlauf einklappbar gemacht.
+ * 29.12.2026 09:28:30  0.1.2  Brett und Bedienelemente neu gestaltet.
+ * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
+ * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
+ */
+$version = '0.1.5';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board']));
 ?>

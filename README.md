@@ -1,6 +1,23 @@
-# Web Chess · Online Schach 0.1.4
+<!--
+Web Chess | README.md
+Installation, Bedienung und Lizenzhinweise
+Projekt: antiproton/chess | Lizenz: GPL-3.0
+Erstellt: 29.12.2026 09:04:40 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+Änderungsverlauf (Europe/Berlin)
+29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
+29.12.2026 09:36:51  0.1.4  Vorgaben für Spiel, Schachbrett und Engine in config.php zusammengeführt.
+29.12.2026 09:33:59  0.1.3  Startseite von index.html auf index.php umgestellt. Zugverlauf einklappbar gemacht.
+29.12.2026 09:28:30  0.1.2  Holzfelder und blauen Rahmen eingeführt. Spieloptionen bleiben beim Neuladen erhalten.
+29.12.2026 09:21:07  0.1.1  Deutsch und Englisch, Zugtöne und einstellbares Bot-Tempo ergänzt.
+29.12.2026 09:16:15  0.1.0  Schachbrett, Stockfish 18 Lite, beide Spielmodi und PGN-Export eingerichtet.
+29.12.2026 09:04:40  Start  Repository mit README und Git-Einstellungen angelegt.
+-->
+
+# Web Chess · Online Schach 0.1.5
 
 Play either side against Stockfish 18 Lite or watch two independently configured engines play. German and English interface, tap or drag moves, pause, flip the board and export PGN. Mode and color apply on **Neue Partie**. Each bot reads its skill setting before searching. Refreshing clears the game.
+
+[Version history and file register](CHANGELOG.md)
 
 ## Run
 

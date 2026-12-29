@@ -1,2 +1,10 @@
+# Web Chess | .gitattributes
+# Zeilenenden für Textdateien vereinheitlichen
+# Projekt: antiproton/chess | Lizenz: GPL-3.0
+# Erstellt: 29.12.2026 09:04:40 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+# Änderungsverlauf (Europe/Berlin)
+# 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
+# 29.12.2026 09:04:40  Start  Automatische Textnormalisierung aktiviert.
+
 # Auto detect text files and perform LF normalization
 * text=auto

@@ -1,3 +1,14 @@
+/*
+ * Web Chess | preferences.js
+ * Sprache, Ton, Zugtempo und lokale Einstellungen
+ * Projekt: antiproton/chess | Lizenz: GPL-3.0
+ * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
+ * 29.12.2026 09:36:51  0.1.4  Konfigurationswerte und Brettfarben übernommen.
+ * 29.12.2026 09:28:30  0.1.2  Speicherfunktionen für weitere Optionen freigegeben.
+ * 29.12.2026 09:21:07  0.1.1  Sprache, Töne und Zugtempo eingerichtet.
+ */
 const language = document.getElementById('language')
 const sound = document.getElementById('sound')
 const speed = document.getElementById('speed')
