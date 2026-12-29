@@ -11,7 +11,7 @@ const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piec
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
 let failed, decision, drawReply
-let waiting = true, starting = false
+let waiting = true
 const moves = []
 
 const evaluation = el('evaluation')
@@ -168,7 +168,6 @@ el('side').onchange = () => {
 }
 
 function stop() {
-  starting = false
   cancelOffer()
   clearTimeout(timer)
   Object.values(workers).forEach(worker => worker.terminate())
@@ -265,7 +264,7 @@ function saveGame() {
   const {White, Black} = game.getHeaders()
   try {
     sessionStorage.setItem(gameKey, JSON.stringify({
-      started: true, starting, moves, human, paused, failed, flagged, decision, drawReply, currentControl, White, Black, pending,
+      started: true, moves, human, paused, failed, flagged, decision, drawReply, currentControl, White, Black, pending,
       orientation: board.orientation(), levels: {w:el('w').value, b:el('b').value},
       state: clock.snapshot(), savedAt: Date.now(), resultOpen: el('result').open
     }))
@@ -275,7 +274,7 @@ function saveGame() {
 function readGame() {
   try {
     const data = JSON.parse(sessionStorage.getItem(gameKey))
-    if (!data) return null
+    if (!data || data.starting) return null
     const {state, currentControl:control, human, paused, flagged, savedAt} = data
     const validTime = n => Number.isFinite(n) && n >= 0
     if (![null, 'w', 'b'].includes(human) || ![null, 'w', 'b'].includes(flagged) ||
@@ -291,7 +290,7 @@ function readGame() {
       return replay.move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]})
     })
     if (data.decision && (!human || !['agreement', 'resignation'].includes(data.decision))) return null
-    const active = data.starting || paused || flagged || data.decision || replay.isGameOver() ? null : replay.turn()
+    const active = paused || flagged || data.decision || replay.isGameOver() ? null : replay.turn()
     if (state.active !== active || (flagged && flagged !== replay.turn())) return null
     // performance.now() has a new origin after navigation. Charge elapsed wall
     // time only to the side whose clock was running, without another increment.
@@ -318,7 +317,6 @@ function restoreGame(data) {
   const [base, bonus] = currentControl
   clock = new ChessClock(base, bonus)
   clock.restore(data.state)
-  if (data.starting && !paused && !over()) clock.resume(game.turn())
   game.header('TimeControl', clock.countUp ? '-' : base + '+' + bonus)
   board.orientation(data.orientation)
   board.position(game.fen(), false)
@@ -343,7 +341,6 @@ function preview() {
 }
 
 function setup(settings, previewOnly = false) {
-  const restarting = !waiting && !previewOnly
   waiting = previewOnly
   currentControl = settings
   const [base, bonus] = settings
@@ -369,21 +366,12 @@ function setup(settings, previewOnly = false) {
   }
   game.header('TimeControl', clock.countUp ? '-' : base + '+' + bonus)
   ticker = setInterval(() => checkTime(), 100)
-  if (restarting && human !== 'w') {
-    clock.pause(clock.at)
-    starting = true
-    timer = setTimeout(() => {
-      starting = false
-      clock.resume('w')
-      refresh()
-    }, 1500)
-  }
   refresh()
 }
 el('start').onclick = () => {
   const settings = timeSettings()
   if (!settings) return
-  if (!moves.length || over()) return setup(settings)
+  if (waiting || over()) return setup(settings)
   const player = botMode ? null : el('side').value
   el('nextWhite').textContent = name('w', player)
   el('nextBlack').textContent = name('b', player)
@@ -394,7 +382,8 @@ el('start').onclick = () => {
   el('restartNow').onclick = () => {
     if (!checkTime() || over()) return
     el('restart').close()
-    setup(settings)
+    try { sessionStorage.removeItem(gameKey) } catch {}
+    setup(settings, true)
   }
   el('restart').showModal()
 }
@@ -475,7 +464,7 @@ function render() {
     display.setAttribute('aria-label', color(side))
     if (row.id === 'top') row.append(gameSummary())
     row.append(display)
-    row.classList.toggle('active', !waiting && !starting && !paused && !over() && game.turn() === side)
+    row.classList.toggle('active', !waiting && !paused && !over() && game.turn() === side)
   }
   drawClocks()
   const targets = selected ? game.moves({square:selected, verbose:true}).map(m => m.to) : []
@@ -617,7 +606,6 @@ function updateDisplay() {
   let message = color(side) + t(' ist am Zug', ' to move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
   if (waiting) message = t('Zum Start „Neue Partie“ wählen', 'Select “New game” to start')
-  if (starting) message = t('Neue Partie · Weiß beginnt gleich', 'New game · White starts shortly')
   if (paused) message = t('Partie pausiert', 'Game paused')
   if (failed) message = t('Stockfish-Fehler · Mit Fortsetzen erneut versuchen', 'Stockfish error · Press Resume to retry')
   if (finished) {
@@ -643,7 +631,7 @@ function refresh(showResult = true) {
     if (el('restart').open) el('restart').close()
     if (el('confirmResign').open) el('confirmResign').close()
     if (showResult) el('result').showModal()
-  } else if (!starting && !paused && game.turn() !== human) {
+  } else if (!paused && game.turn() !== human) {
     think(game.turn())
   }
   saveGame()

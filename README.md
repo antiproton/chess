@@ -24,7 +24,7 @@ Changes apply to the next search. Saved choices from older versions are mapped a
 
 You can pause the game, flip the board, toggle sound and expand **Move history**.
 
-**Reloading the same tab resumes your game automatically.** The position, move history, side to move, time control and clocks are restored from browser session storage. The active clock keeps running during a reload. Stockfish restarts any interrupted search. Paused games stay paused and finished games keep their result. Select **New game** to start over.
+**Reloading the same tab resumes your game automatically.** The position, move history, side to move, time control and clocks are restored from browser session storage. The active clock keeps running during a reload. Stockfish restarts any interrupted search. Paused games stay paused and finished games keep their result. During a game, select **New game** and confirm **Reset board** to clear the game and restore the starting position. The clocks and bots stay idle even after a reload. Adjust your settings, then select **New game** again to begin.
 
 Export a PGN before closing the tab if you want to keep a permanent record. Recovery requires session storage and does not sync across devices. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
 

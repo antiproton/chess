@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.23';
+$version = '0.1.24';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -74,8 +74,8 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </aside>
 </main>
 <dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartNote">
-<h2 id="restartTitle"><img src="pieces/wN.png" alt=""><span data-en="Start a new game?">Neue Partie starten?</span></h2>
-<p id="restartNote" data-en="The current game will end. You won’t be able to resume it.">Die aktuelle Partie endet. Du kannst sie danach nicht mehr fortsetzen.</p>
+<h2 id="restartTitle"><img src="pieces/wN.png" alt=""><span data-en="Reset the board?">Brett zurücksetzen?</span></h2>
+<p id="restartNote" data-en="The current game will end. The pieces return to their starting squares and the clocks stay stopped until you select “New game”.">Die aktuelle Partie endet. Die Figuren kehren in die Grundstellung zurück. Erst mit „Neue Partie“ starten die Uhren.</p>
 <dl>
 <div><dt><img src="pieces/wK.png" alt=""><span data-en="White">Weiß</span></dt><dd id="nextWhite"></dd></div>
 <div><dt><img src="pieces/bK.png" alt=""><span data-en="Black">Schwarz</span></dt><dd id="nextBlack"></dd></div>
@@ -83,7 +83,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </dl>
 <form method="dialog">
 <button autofocus data-en="Cancel">Abbrechen</button>
-<button type="button" id="restartNow" data-en="Start new game">Neu starten</button>
+<button type="button" id="restartNow" data-en="Reset board">Neu starten</button>
 </form>
 </dialog>
 <dialog id="confirmResign" aria-labelledby="resignTitle">
