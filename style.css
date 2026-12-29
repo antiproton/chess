@@ -68,3 +68,9 @@ header small{margin-left:auto}
 #sound{width:17px;height:17px}
 #speed{grid-column:1/-1;width:100%}
 @media(max-width:570px){header small{display:none}header div{gap:4px}header img{width:32px}#language{padding:6px}}
+.log h2{margin-bottom:0}
+#toggleMoves{display:flex;align-items:center;gap:12px;padding:6px 0;background:transparent;border:0;font:inherit;text-align:left}
+#toggleMoves:hover{color:#366a96}
+#toggleMoves::after{content:"";width:7px;height:7px;border:solid #366a96;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#toggleMoves[aria-expanded=true]::after{transform:rotate(45deg) translate(-2px,-2px)}
+#moves:not([hidden]){margin-top:10px}

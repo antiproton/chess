@@ -85,6 +85,19 @@ el('pause').onclick = () => {
   stop()
   refresh()
 }
+function showHistory(open) {
+  const log = el('moves')
+  log.hidden = !open
+  el('toggleMoves').setAttribute('aria-expanded', String(open))
+  if (open) log.scrollTop = log.scrollHeight
+}
+el('toggleMoves').onclick = () => {
+  const open = el('moves').hidden
+  showHistory(open)
+  save('historyOpen', String(open))
+}
+showHistory(read('historyOpen') === 'true')
+
 el('save').onclick = () => {
   const link = document.createElement('a')
   link.download = 'web-chess.pgn'

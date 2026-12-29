@@ -1,3 +1,6 @@
+<?php
+$version = '0.1.3';
+?>
 <!doctype html>
 <html lang="de">
 <head>
@@ -5,10 +8,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Online Schach – Web Chess</title>
 <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=<?= $version ?>">
 </head>
 <body>
-<header><div><img src="pieces/wN.png" alt=""> <span data-en="Online Chess">Online Schach</span></div><small>WEB CHESS &nbsp; / &nbsp; 0.1.2</small><select id="language" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></header>
+<header><div><img src="pieces/wN.png" alt=""> <span data-en="Online Chess">Online Schach</span></div><small>WEB CHESS &nbsp; / &nbsp; <?= $version ?></small><select id="language" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></header>
 <main>
 <section aria-label="Schachbrett">
 <div id="top" class="player"></div>
@@ -34,8 +37,12 @@
 </section>
 <section class="panel log">
 <div id="status" role="status"></div>
-<h2><span data-en="Move history">Zugverlauf</span> <button id="save" title="Partie speichern">PGN ↓</button></h2>
-<div id="moves"></div>
+<h2>
+<button type="button" id="toggleMoves" aria-controls="moves" aria-expanded="false">
+<span data-en="Move history">Zugverlauf</span>
+</button>
+<button id="save" title="Partie speichern">PGN ↓</button></h2>
+<div id="moves" hidden></div>
 </section>
 <footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess"><span data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</span></a></footer>
 </aside>
@@ -43,5 +50,5 @@
 <dialog id="promotion"><h2><span data-en="Pawn promotion">Bauernumwandlung</span></h2><form method="dialog"><button value="q"><span data-en="Queen">Dame</span></button><button value="r"><span data-en="Rook">Turm</span></button><button value="b"><span data-en="Bishop">Läufer</span></button><button value="n"><span data-en="Knight">Springer</span></button></form></dialog>
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/chessboard-1.0.0.min.js"></script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=<?= $version ?>"></script>
 </body></html>
