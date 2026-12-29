@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.6
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.6  Ziel-Elo je Bot an Stockfish übergeben und bisherige Stufen übernehmen.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Engine-Zeiten und Spielvorgaben aus der Konfiguration übernommen.
  * 29.12.2026 09:33:59  0.1.3  Zugverlauf ein- und ausblendbar gemacht.
@@ -34,13 +35,29 @@ function scheduleMove() {
 }
 const moves = []
 
+function strengthLabel(value) {
+  return value === 'unlimited' ? t('Unbegrenzt', 'Unlimited') : value + ' Elo'
+}
+
+// Approximate migration of earlier Skill Level choices, not a rating conversion.
+const legacy = new Map(Object.entries({
+  0: '1320', 3: '1500', 6: '1700', 10: '2100', 15: '2500', 20: 'unlimited'
+}))
+const levels = config.levels.map(String).filter(value =>
+  value === 'unlimited' || (/^\d{4}$/.test(value) && +value >= 1320 && +value <= 3190))
+if (!levels.length) levels.push('1700')
+
 for (const side of ['w', 'b']) {
-  for (const n of config.levels) el(side).add(new Option('Stufe ' + n, n))
-  const levels = config.levels.map(String)
-  const saved = read('level.' + side, levels)
-  el(side).value = levels.includes(saved) ? saved : levels[0]
-  el(side).onchange = () => {
-    save('level.' + side, el(side).value)
+  const key = 'level.' + side
+  const select = el(side)
+  for (const value of levels) select.add(new Option(strengthLabel(value), value))
+  const stored = read(key)
+  const value = legacy.get(stored) ?? stored
+  const fallback = String(config.defaults[key])
+  select.value = [value, fallback].find(v => levels.includes(v)) ?? levels[0]
+  if (legacy.has(stored)) save(key, select.value)
+  select.onchange = () => {
+    save(key, select.value)
     render()
   }
 }
@@ -68,7 +85,7 @@ function stop() {
   workers = {}
 }
 function name(side) {
-  return side === human ? t('Du', 'You') : 'Stockfish · ' + t('Stufe ', 'Level ') + el(side).value
+  return side === human ? t('Du', 'You') : 'Stockfish · ' + strengthLabel(el(side).value)
 }
 function start() {
   stop()
@@ -136,7 +153,7 @@ function render() {
 }
 function localize() {
   for (const id of ['w', 'b']) {
-    for (const option of el(id).options) option.textContent = t('Stufe ', 'Level ') + option.value
+    for (const option of el(id).options) option.textContent = strengthLabel(option.value)
   }
   updateDisplay()
 }
@@ -200,7 +217,11 @@ function think(side) {
   try {
     let worker = workers[side]
     const search = () => {
-      worker.postMessage('setoption name Skill Level value ' + el(side).value)
+      const strength = el(side).value
+      const limited = strength !== 'unlimited'
+      worker.postMessage('setoption name Skill Level value 20')
+      worker.postMessage('setoption name UCI_LimitStrength value ' + limited)
+      if (limited) worker.postMessage('setoption name UCI_Elo value ' + strength)
       worker.postMessage('position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''))
       worker.postMessage('go movetime ' + config.engine.searchMs)
     }

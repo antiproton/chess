@@ -3,8 +3,9 @@
  * Web Chess | index.php
  * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.6
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.6  Bot-Auswahl als Ziel-Elo gekennzeichnet.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Einstellungen aus config.php eingebunden.
  * 29.12.2026 09:33:59  0.1.3  In index.php umbenannt und Zugverlauf einklappbar gemacht.
@@ -12,7 +13,7 @@
  * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
  * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
  */
-$version = '0.1.5';
+$version = '0.1.6';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board']));
 ?>
@@ -40,8 +41,8 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <div class="tabs"><button id="human"><span data-en="Human vs Bot">Mensch vs Bot</span></button><button id="bots">Bot vs Bot</button></div>
 <div id="settings">
 <label id="color"><span data-en="My color">Meine Farbe</span><select id="side"><option value="w" data-en="White">Weiß</option><option value="b" data-en="Black">Schwarz</option></select></label>
-<label id="whiteLevel"><span data-en="White bot">Bot Weiß</span><select id="w"></select></label>
-<label id="blackLevel"><span data-en="Black bot">Bot Schwarz</span><select id="b"></select></label>
+<label id="whiteLevel"><span data-en="White · Target Elo">Weiß · Ziel-Elo</span><select id="w"></select></label>
+<label id="blackLevel"><span data-en="Black · Target Elo">Schwarz · Ziel-Elo</span><select id="b"></select></label>
 </div>
 <div class="preferences">
 <label for="speed"><span data-en="Bot move time">Zeit pro Bot-Zug</span> <output id="seconds" for="speed"></output></label>

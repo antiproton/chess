@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.5
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.6
 Change history (Europe/Berlin)
+2026-12-29  0.1.6  Documented target Elo settings and unlimited strength.
 2026-12-29           Docs   Added a direct link to the game and revised the English guide.
 2026-12-29 09:39:55  0.1.5  Added file headers and change history.
 2026-12-29 09:36:51  0.1.4  Centralized game, board and engine defaults in config.php.
@@ -25,6 +26,10 @@ Play as White or Black against Stockfish 18 Lite, or watch two bots play each ot
 1. Choose **Human vs Bot** or **Bot vs Bot**.
 2. Pick your color and set the difficulty for each bot. Select **New game** to apply the mode and color.
 3. Drag a piece or select it and then tap its destination.
+
+Each bot has its own **Target Elo**. Choose from 1320, 1500, 1700, 1900, 2100, 2300, 2500, 2700, 2900 or 3190 Elo. Both bots default to 1700. **Unlimited** turns off strength limiting while keeping the same search time per move. These are engine targets. Actual performance depends on hardware and search time.
+
+Changes apply to the next search. Saved choices from older versions are mapped approximately to the new settings.
 
 Adjust **Bot move time** to slow down or speed up play without changing the difficulty. You can also pause the game, flip the board, toggle sound and expand **Move history**.
 

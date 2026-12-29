@@ -3,8 +3,9 @@
  * Web Chess | config.php
  * Zentrale Vorgaben für Spiel, Engine und Darstellung
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.5
+ * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.6
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.6  Elo-Auswahl und Startwerte für beide Bots festgelegt.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Zentrale Einstellungen angelegt.
  */
@@ -17,8 +18,8 @@ return [
         'sound' => true,          // true = Ton an, false = aus
         'mode' => 'human',        // human = Mensch gegen Bot, bots = Bot gegen Bot
         'side' => 'w',            // w = Weiß, b = Schwarz
-        'level.w' => 6,           // Bot Weiß, Wert aus levels
-        'level.b' => 6,           // Bot Schwarz, Wert aus levels
+        'level.w' => 1700,        // Bot Weiß, Wert aus levels
+        'level.b' => 1700,        // Bot Schwarz, Wert aus levels
         'speed' => 1.0,           // Sekunden pro Bot-Zug
         'historyOpen' => false,   // Zugverlauf beim ersten Besuch geöffnet?
 
@@ -29,7 +30,9 @@ return [
     ],
 
     // Gemeinsame Vorgaben für alle Spieler
-    'levels' => [0, 3, 6, 10, 15, 20], // Stockfish Skill Level von 0 bis 20
+    // Ziel-Elo von 1320 bis 3190. 'unlimited' hebt die Spielstärkebegrenzung auf.
+    // Die Rechenzeit pro Zug gilt weiterhin für alle Stufen.
+    'levels' => [1320, 1500, 1700, 1900, 2100, 2300, 2500, 2700, 2900, 3190, 'unlimited'],
     'speed' => ['min' => 0.5, 'max' => 5, 'step' => 0.5], // Sekunden
     'engine' => [
         'searchMs' => 500,     // Rechenzeit pro Zug in Millisekunden
