@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.9
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.10
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.10  Spieler, Elo und Uhren neu angeordnet. Brett an verfügbare Fläche angepasst.
  * 29.12.2026  0.1.9  Beide Uhren immer anzeigen und Zeitwarnungen auf Zeitpartien begrenzen.
  * 29.12.2026  0.1.8  Zeitkontrolle, Zeitüberschreitung und PGN-Ergebnis integriert.
  * 29.12.2026  0.1.6  Ziel-Elo je Bot an Stockfish übergeben und bisherige Stufen übernehmen.
@@ -17,7 +18,7 @@
 import { ChessClock, formatTime } from './clock.js?v=0.1.9'
 import { Chess } from './vendor/chess.js'
 
-import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.8'
+import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.10'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
@@ -238,7 +239,13 @@ function render() {
   for (const side of ['w','b']) {
     const row = el((side === 'w') === whiteBelow ? 'bottom' : 'top')
     row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png"><span class="player-name"></span>'
-    row.lastChild.textContent = name(side) + ' · ' + color(side)
+    const player = row.lastChild
+    const title = document.createElement('strong')
+    title.textContent = side === human ? t('Du', 'You') : 'Stockfish'
+    const detail = document.createElement('span')
+    detail.textContent = color(side) + (side === human ? '' : ' · ' + strengthLabel(el(side).value))
+    player.append(title, detail)
+    row.dataset.side = side
     const display = document.createElement('span')
     display.className = 'clock'
     display.id = 'clock-' + side
@@ -268,7 +275,8 @@ function updateDisplay() {
   const finished = over()
   if (!moves.length) el('moves').textContent = t('Noch keine Züge', 'No moves yet')
   el('pause').disabled = finished
-  el('pause').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
+  el('pause').classList.toggle('paused', paused)
+  el('pause').querySelector('span').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
   el('save').disabled = !moves.length && !flagged
   let message = color(side) + t(' ist am Zug', ' to move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
@@ -284,6 +292,7 @@ function updateDisplay() {
     else if (game.isInsufficientMaterial()) message = t('Remis · Zu wenig Material', 'Draw · Insufficient material')
     else message = t('Remis · 50-Züge-Regel', 'Draw · 50-move rule')
   }
+  el('status').dataset.state = finished ? 'end' : paused ? 'paused' : side
   el('status').textContent = message
   render()
 }
@@ -411,7 +420,16 @@ surface.onpointerup = surface.onpointercancel = e => {
   if (to && to !== selected && e.type === 'pointerup') attempt(to)
   else if (repeat) { selected = null; render() }
 }
-window.onresize = () => { board.resize(); render() }
+let boardWidth = 0
+function fitBoard() {
+  const width = el('board').clientWidth
+  if (width === boardWidth) return
+  boardWidth = width
+  board.resize()
+  render()
+}
+if ('ResizeObserver' in window) new ResizeObserver(fitBoard).observe(el('board'))
+else window.onresize = fitBoard
 configure(read('mode', ['human', 'bots']) === 'bots', false)
 translateControls()
 start(timeSettings() || [0, 0])

@@ -2,8 +2,9 @@
  * Web Chess | preferences.js
  * Sprache, Ton, Zugtempo und lokale Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
+ * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.10
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.10  Designwahl speichern und Fortschritt des Zeitreglers darstellen.
  * 29.12.2026  0.1.8  Doppelton bei Zeitnot ergänzt.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Konfigurationswerte und Brettfarben übernommen.
@@ -46,11 +47,25 @@ speed.value = seconds >= min && seconds <= max ? seconds : config.defaults.speed
 export const t = (de, en) => language.value === 'de' ? de : en
 export const interval = () => Number(speed.value) * 1000
 
+const themeButton = document.getElementById('theme')
+function applyTheme(mode) {
+  document.documentElement.dataset.theme = mode
+  const label = mode === 'dark' ? t('Helles Design', 'Light theme') : t('Dunkles Design', 'Dark theme')
+  themeButton.title = label
+  themeButton.setAttribute('aria-label', label)
+}
+themeButton.onclick = () => {
+  const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+  save('theme', mode)
+  applyTheme(mode)
+}
 function showSpeed() {
+  speed.style.setProperty('--progress', (speed.valueAsNumber - min) / (max - min) * 100 + '%')
   output.textContent = Number(speed.value).toLocaleString(language.value) + ' s'
   speed.setAttribute('aria-valuetext', output.textContent)
 }
 function translate() {
+  applyTheme(document.documentElement.dataset.theme || read('theme', ['dark', 'light']))
   document.documentElement.lang = language.value
   document.title = t('Online Schach', 'Online Chess') + ' – Web Chess'
   for (const [node, de] of labels) node.textContent = t(de, node.dataset.en)

@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.9
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.10
 Change history (Europe/Berlin)
+2026-12-29  0.1.10  Added a preview and instructions for switching themes.
 2026-12-29  0.1.9  Documented elapsed time in unlimited games.
 2026-12-29  0.1.8  Added time controls, increments and timeout rules.
 2026-12-29  0.1.6  Documented target Elo settings and unlimited strength.
@@ -23,6 +24,10 @@ Change history (Europe/Berlin)
 
 Play as White or Black against Stockfish 18 Lite, or watch two bots play each other. The engine runs in your browser. You can switch between English and German at any time using the menu in the top right.
 
+Use the sun or moon button to switch between dark and light themes. Your browser remembers the selection. The board fits the available window height on desktop. On phones, move history appears directly below the board.
+
+[![Web Chess in dark mode with two Stockfish engines](docs/web-chess.png)](https://netreal.de/chess/)
+
 ## How to play
 
 1. Choose **Human vs Bot** or **Bot vs Bot**.
@@ -35,7 +40,7 @@ Changes apply to the next search. Saved choices from older versions are mapped a
 
 Adjust **Bot move time** to slow down or speed up play without changing the difficulty. You can also pause the game, flip the board, toggle sound and expand **Move history**.
 
-**Export your game with PGN ↓ before reloading.** A reload starts a new game. Your browser remembers the language, sound, game mode, color, bot levels, move time, board orientation and move history visibility.
+**Export your game with PGN before reloading.** A reload starts a new game. Your browser remembers the language, sound, game mode, color, bot levels, move time, board orientation and move history visibility.
 
 ## Chess clocks
 

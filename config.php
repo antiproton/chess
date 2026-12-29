@@ -3,8 +3,9 @@
  * Web Chess | config.php
  * Zentrale Vorgaben für Spiel, Engine und Darstellung
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.8
+ * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.10
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.10  Standarddesign über theme einstellbar.
  * 29.12.2026  0.1.8  Bedenkzeiten, Zeitgutschriften und Warnschwelle festgelegt.
  * 29.12.2026  0.1.6  Elo-Auswahl und Startwerte für beide Bots festgelegt.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
@@ -15,6 +16,7 @@
 return [
     // Persönliche Einstellungen im Browser haben Vorrang vor den Startwerten.
     'defaults' => [
+        'theme' => 'dark',       // dark = Nacht, light = Tag
         'language' => 'de',       // de oder en
         'sound' => true,          // true = Ton an, false = aus
         'mode' => 'human',        // human = Mensch gegen Bot, bots = Bot gegen Bot
