@@ -2,8 +2,9 @@
 Web Chess | CHANGELOG.md
 Versionsverlauf und Dateiverzeichnis
 Projekt: antiproton/chess | Lizenz: GPL-3.0
-Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.6
+Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.7
 Änderungsverlauf (Europe/Berlin)
+29.12.2026  0.1.7  Favicon dokumentiert.
 29.12.2026  0.1.6  Elo-Auswahl und Übernahme alter Stufen dokumentiert.
 29.12.2026  Doku   Englische README mit direktem Spiellink dokumentiert.
 29.12.2026 09:39:55  0.1.5  Versionsverlauf und Dateiverzeichnis angelegt.
@@ -15,7 +16,8 @@ Die Zeitangaben beziehen sich auf die Aufnahme in dieses Projekt und auf die Än
 
 | Version | Datum | Änderungen |
 |---|---|---|
-| 0.1.6 | 29.12.2026 | Zehn Ziel-Elo-Werte und unbegrenzte Spielstärke für beide Bots. Bisherige Stufen werden näherungsweise zugeordnet. |
+| 0.1.7 | 29.12.2026 | Der weiße Springer aus der Kopfzeile dient als Favicon. |
+| [0.1.6](https://github.com/antiproton/chess/commit/5c1dcd0ffac27630220f3ed9f2529341ab3c4d59) | 29.12.2026 | Zehn Ziel-Elo-Werte und unbegrenzte Spielstärke für beide Bots. Bisherige Stufen werden näherungsweise zugeordnet. |
 | Dokumentation | 29.12.2026 | README auf Englisch überarbeitet und [Online Schach](https://netreal.de/chess/) verlinkt. |
 | [0.1.5](https://github.com/antiproton/chess/commit/344051c108ca467bf1b7841e87415ee45646ff22) | 29.12.2026 09:39:55 | Dateiköpfe ergänzt und den bisherigen Versionsverlauf mit einem vollständigen Dateiverzeichnis dokumentiert. |
 | [0.1.4](https://github.com/antiproton/chess/commit/650d770e36b44f7a01a7c79b1b3fba72d50d0d00) | 29.12.2026 09:36:51 | Vorgaben für Spiel, Schachbrett und Engine in config.php zusammengeführt. |
@@ -33,12 +35,12 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 |---|---|---|---|
 | [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5 |
 | [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.5 |
-| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6 |
+| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7 |
 | [LICENSE](LICENSE) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6 |
 | [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5, 0.1.6 |
 | [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6 |
-| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6 |
+| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7 |
 | [package-lock.json](package-lock.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [package.json](package.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/bB.png](pieces/bB.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |

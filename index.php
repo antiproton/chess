@@ -3,8 +3,9 @@
  * Web Chess | index.php
  * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.6
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.7
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.7  Weißen Springer als Favicon eingebunden.
  * 29.12.2026  0.1.6  Bot-Auswahl als Ziel-Elo gekennzeichnet.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
  * 29.12.2026 09:36:51  0.1.4  Einstellungen aus config.php eingebunden.
@@ -13,7 +14,7 @@
  * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
  * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
  */
-$version = '0.1.6';
+$version = '0.1.7';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board']));
 ?>
@@ -23,6 +24,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Online Schach – Web Chess</title>
+<link rel="icon" type="image/png" sizes="80x80" href="pieces/wN.png">
 <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
 <link rel="stylesheet" href="style.css?v=<?= $version ?>">
 <script id="settingsData" type="application/json"><?= json_encode($publicSettings, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
