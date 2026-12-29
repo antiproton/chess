@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.14
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.16
 Change history (Europe/Berlin)
+2026-12-29  0.1.16  Documented automatic same-tab game recovery after reload.
 2026-12-29  0.1.14  Documented game results and the final ten seconds.
 2026-12-29  0.1.13  Documented the current game mode and time control above the board.
 2026-12-29  0.1.12  Documented automatic Stockfish time management.
@@ -43,7 +44,9 @@ Changes apply to the next search. Saved choices from older versions are mapped a
 
 You can pause the game, flip the board, toggle sound and expand **Move history**.
 
-**Export your game with PGN before reloading.** A reload starts a new game. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
+**Reloading the same tab resumes your game automatically.** The position, move history, side to move, time control and clocks are restored from browser session storage. The active clock keeps running during a reload. Stockfish restarts any interrupted search. Paused games stay paused and finished games keep their result. Select **New game** to start over.
+
+Export a PGN before closing the tab if you want to keep a permanent record. Recovery requires session storage and does not sync across devices. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
 
 ## Chess clocks
 
@@ -55,7 +58,7 @@ White's clock starts when the game begins. Stockfish allocates its own thinking 
 
 At game end, the result window shows the score (White first) and reason. Choose **View board** to inspect the final position and export the PGN, or **New game** to play again.
 
-The browser remembers the selected control across reloads. A reload starts new clocks. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
+The browser remembers the selected control across reloads. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
 
 ## Run locally
 

@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.15
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.16
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.16  Partie je Tab sichern und nach Neuladen mit korrekten Uhren fortsetzen.
  * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
  * 29.12.2026  0.1.14  Ergebnisfenster und bleibende Ergebnisanzeige nach jedem Partieende.
  * 29.12.2026  0.1.13  Laufende Spielart und Bedenkzeit neben der oberen Uhr anzeigen.
@@ -55,6 +56,7 @@ for (const side of ['w', 'b']) {
   if (legacy.has(stored)) save(key, select.value)
   select.onchange = () => {
     save(key, select.value)
+    saveGame()
     render()
   }
 }
@@ -161,6 +163,80 @@ function checkTime(at = performance.now()) {
   return true
 }
 
+// One game per tab and installation. Store completed moves rather than just FEN
+// so repetition, castling rights, en passant and PGN survive a reload.
+const gameKey = 'webChess.game.v1:' + new URL('.', location.href).pathname
+function saveGame() {
+  if (!clock) return
+  const {White, Black} = game.getHeaders()
+  try {
+    sessionStorage.setItem(gameKey, JSON.stringify({
+      moves, human, paused, failed, flagged, currentControl, White, Black, pending,
+      orientation: board.orientation(), levels: {w:el('w').value, b:el('b').value},
+      state: clock.snapshot(), savedAt: Date.now(), resultOpen: el('result').open
+    }))
+  } catch { /* Continue playing if the browser blocks storage. */ }
+}
+
+function readGame() {
+  try {
+    const data = JSON.parse(sessionStorage.getItem(gameKey))
+    if (!data) return null
+    const {state, currentControl:control, human, paused, flagged, savedAt} = data
+    const validTime = n => Number.isFinite(n) && n >= 0
+    if (![null, 'w', 'b'].includes(human) || ![null, 'w', 'b'].includes(flagged) ||
+        !Array.isArray(control) || !Array.isArray(data.moves) ||
+        ![control[0], control[1], state.w, state.b, savedAt].every(validTime) ||
+        state.countUp !== (control[0] === 0) || state.increment !== control[1] * 1000 ||
+        !['white', 'black'].includes(data.orientation)) return null
+    const replay = new Chess()
+    const history = data.moves.map(uci => {
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw Error('Invalid move')
+      return replay.move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]})
+    })
+    const active = paused || flagged || replay.isGameOver() ? null : replay.turn()
+    if (state.active !== active || (flagged && flagged !== replay.turn())) return null
+    // performance.now() has a new origin after navigation. Charge elapsed wall
+    // time only to the side whose clock was running, without another increment.
+    state.at = performance.now() - Math.max(0, Date.now() - savedAt)
+    return {...data, replay, history}
+  } catch { return null }
+}
+
+function restoreGame(data) {
+  game = data.replay
+  human = data.human
+  currentControl = data.currentControl
+  paused = data.paused
+  failed = data.failed
+  flagged = data.flagged
+  for (const side of ['w', 'b']) {
+    const level = data.levels?.[side]
+    if (levels.includes(level)) el(side).value = level
+  }
+  game.header('White', data.White, 'Black', data.Black)
+  const [base, bonus] = currentControl
+  clock = new ChessClock(base, bonus)
+  clock.restore(data.state)
+  game.header('TimeControl', clock.countUp ? '-' : base + '+' + bonus)
+  board.orientation(data.orientation)
+  board.position(game.fen(), false)
+  for (const move of data.history) {
+    last = move
+    appendMove(move)
+  }
+  if (!over()) {
+    render()
+    ticker = setInterval(() => checkTime(), 100)
+    if (!checkTime()) return
+    if (data.pending && human === game.turn()) {
+      selected = data.pending.from
+      attempt(data.pending.to)
+    }
+  }
+  refresh(data.resultOpen)
+}
+
 function start(settings) {
   currentControl = settings
   const [base, bonus] = settings
@@ -190,6 +266,7 @@ el('start').onclick = () => {
 el('flip').onclick = () => {
   board.flip()
   save('orientation.' + (human || 'bots'), board.orientation())
+  saveGame()
   render()
 }
 el('pause').onclick = () => {
@@ -325,17 +402,18 @@ function updateDisplay() {
   el('status').textContent = message
   render()
 }
-function refresh() {
+function refresh(showResult = true) {
   updateDisplay()
   if (over()) {
     clearInterval(ticker)
     stop()
     game.header('Result', resultDetails().pgn)
     if (flagged) game.header('Termination', 'time forfeit')
-    el('result').showModal()
+    if (showResult) el('result').showModal()
   } else if (!paused && game.turn() !== human) {
     think(game.turn())
   }
+  saveGame()
 }
 function play(move) {
   const at = performance.now()
@@ -344,20 +422,23 @@ function play(move) {
   clock.complete(last.color, at, game.isGameOver())
   playSound(over() ? 'end' : game.inCheck() ? 'check' : last.captured ? 'capture' : 'move')
   selected = null
-  moves.push(last.from + last.to + (last.promotion || ''))
   board.position(game.fen(), false)
+  appendMove(last)
+  refresh()
+}
+function appendMove(move) {
+  moves.push(move.from + move.to + (move.promotion || ''))
   const log = el('moves')
   if (moves.length === 1) log.textContent = ''
-  if (last.color === 'w') {
+  if (move.color === 'w') {
     const row = document.createElement('div')
     row.textContent = Math.ceil(moves.length / 2) + '.'
     log.append(row)
   }
   const cell = document.createElement('span')
-  cell.textContent = last.san
+  cell.textContent = move.san
   log.lastChild.append(cell)
   log.scrollTop = log.scrollHeight
-  refresh()
 }
 
 function think(side) {
@@ -422,11 +503,13 @@ function attempt(to) {
   pending = {from:selected, to}
   el('promotion').returnValue = ''
   el('promotion').showModal()
+  saveGame()
 }
 el('promotion').onclose = () => {
   const promotion = el('promotion').returnValue
   if (promotion && pending) play({...pending, promotion})
   pending = null
+  saveGame()
 }
 
 const surface = el('board')
@@ -472,6 +555,10 @@ if ('ResizeObserver' in window) new ResizeObserver(fitBoard).observe(el('board')
 else window.onresize = fitBoard
 configure(read('mode', ['human', 'bots']) === 'bots', false)
 translateControls()
-start(timeSettings() || [0, 0])
+const savedGame = readGame()
+if (savedGame) restoreGame(savedGame)
+else start(timeSettings() || [0, 0])
+window.addEventListener('pagehide', saveGame)
+el('result').addEventListener('close', saveGame)
 localize()
 listen(localize)
