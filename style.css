@@ -44,3 +44,12 @@ dialog::backdrop{background:#102f2877}
 main{display:block;width:min(94%,580px);margin:7px auto}
 aside{width:100%}header{font-size:21px;height:54px}small{font-size:9px;letter-spacing:1px}
 .player{height:40px}.panel{padding:15px}footer{margin-bottom:20px}}
+header small{margin-left:auto}
+#language{flex:none;width:auto;color:white;background:#235447;border-color:#548175;padding:7px 10px}
+.preferences{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-bottom:16px}
+#seconds{color:#17604e;background:#e4f1e7;border-radius:6px;padding:3px 7px;margin-left:4px;font-variant-numeric:tabular-nums}
+.sound{display:flex;align-items:center;gap:5px;cursor:pointer}
+.preferences input{margin:0;cursor:pointer;accent-color:#17604e}
+#sound{width:17px;height:17px}
+#speed{grid-column:1/-1;width:100%}
+@media(max-width:570px){header small{display:none}header div{gap:4px}header img{width:32px}#language{padding:6px}}

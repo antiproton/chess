@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><img src="pieces/wN.png" alt=""> Online Schach</div><small>WEB CHESS &nbsp; / &nbsp; 0.1.0</small></header>
+<header><div><img src="pieces/wN.png" alt=""> <span data-en="Online Chess">Online Schach</span></div><small>WEB CHESS &nbsp; / &nbsp; 0.1.1</small><select id="language" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></header>
 <main>
 <section aria-label="Schachbrett">
 <div id="top" class="player"></div>
@@ -17,25 +17,30 @@
 </section>
 <aside>
 <section class="panel">
-<h1>Spielsteuerung</h1>
-<div class="tabs"><button id="human">Mensch vs Bot</button><button id="bots">Bot vs Bot</button></div>
+<h1><span data-en="Game controls">Spielsteuerung</span></h1>
+<div class="tabs"><button id="human"><span data-en="Human vs Bot">Mensch vs Bot</span></button><button id="bots">Bot vs Bot</button></div>
 <div id="settings">
-<label id="color">Meine Farbe<select id="side"><option value="w">Weiß</option><option value="b">Schwarz</option></select></label>
-<label id="whiteLevel">Bot Weiß<select id="w"></select></label>
-<label id="blackLevel">Bot Schwarz<select id="b"></select></label>
+<label id="color"><span data-en="My color">Meine Farbe</span><select id="side"><option value="w" data-en="White">Weiß</option><option value="b" data-en="Black">Schwarz</option></select></label>
+<label id="whiteLevel"><span data-en="White bot">Bot Weiß</span><select id="w"></select></label>
+<label id="blackLevel"><span data-en="Black bot">Bot Schwarz</span><select id="b"></select></label>
 </div>
-<button id="start">Neue Partie</button>
-<div class="tools"><button id="flip">⇅ Brett drehen</button><button id="pause">Pause</button></div>
+<div class="preferences">
+<label for="speed"><span data-en="Bot move time">Zeit pro Bot-Zug</span> <output id="seconds" for="speed"></output></label>
+<label class="sound"><input type="checkbox" id="sound" checked><span data-en="Sound">Ton</span></label>
+<input id="speed" type="range" min="0.5" max="5" step="0.5" value="1">
+</div>
+<button id="start"><span data-en="New game">Neue Partie</span></button>
+<div class="tools"><button id="flip"><span data-en="⇅ Flip board">⇅ Brett drehen</span></button><button id="pause">Pause</button></div>
 </section>
 <section class="panel log">
 <div id="status" role="status"></div>
-<h2>Zugverlauf <button id="save" title="Partie speichern">PGN ↓</button></h2>
+<h2><span data-en="Move history">Zugverlauf</span> <button id="save" title="Partie speichern">PGN ↓</button></h2>
 <div id="moves"></div>
 </section>
-<footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess">Quellcode &amp; Lizenzen</a></footer>
+<footer>Stockfish 18 Lite · <a href="https://github.com/antiproton/chess"><span data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</span></a></footer>
 </aside>
 </main>
-<dialog id="promotion"><h2>Bauernumwandlung</h2><form method="dialog"><button value="q">Dame</button><button value="r">Turm</button><button value="b">Läufer</button><button value="n">Springer</button></form></dialog>
+<dialog id="promotion"><h2><span data-en="Pawn promotion">Bauernumwandlung</span></h2><form method="dialog"><button value="q"><span data-en="Queen">Dame</span></button><button value="r"><span data-en="Rook">Turm</span></button><button value="b"><span data-en="Bishop">Läufer</span></button><button value="n"><span data-en="Knight">Springer</span></button></form></dialog>
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/chessboard-1.0.0.min.js"></script>
 <script type="module" src="game.js"></script>

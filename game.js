@@ -1,10 +1,24 @@
 import { Chess } from './vendor/chess.js'
 
+import { t, interval, listen, playSound } from './preferences.js'
+
 const el = id => document.getElementById(id)
-const color = { w: 'Weiß', b: 'Schwarz' }
+const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
 const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piece}.png' })
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
+let readyMove, turnStart, failed
+
+function scheduleMove() {
+  if (!readyMove) return
+  clearTimeout(timer)
+  const delay = Math.max(0, turnStart + interval() - performance.now())
+  timer = setTimeout(() => {
+    const move = readyMove
+    readyMove = null
+    play(move)
+  }, delay)
+}
 const moves = []
 
 for (const side of ['w', 'b']) {
@@ -24,31 +38,33 @@ el('bots').onclick = () => configure(true)
 el('side').onchange = () => configure(false)
 
 function stop() {
+  readyMove = null
   clearTimeout(timer)
   Object.values(workers).forEach(worker => worker.terminate())
   workers = {}
 }
 function name(side) {
-  return side === human ? 'Du' : 'Stockfish · Stufe ' + el(side).value
+  return side === human ? t('Du', 'You') : 'Stockfish · ' + t('Stufe ', 'Level ') + el(side).value
 }
 function start() {
   stop()
   game = new Chess()
   human = botMode ? null : el('side').value
-  paused = false
+  failed = paused = false
   last = selected = pending = null
   moves.length = 0
   game.header('White', name('w'), 'Black', name('b'))
   board.orientation(human === 'b' ? 'black' : 'white')
   board.position(game.fen(), false)
-  el('moves').textContent = 'Noch keine Züge'
+  el('moves').textContent = ''
   refresh()
 }
 el('start').onclick = () => {
-  if (!moves.length || game.isGameOver() || confirm('Aktuelle Partie beenden und neu starten?')) start()
+  if (!moves.length || game.isGameOver() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) start()
 }
 el('flip').onclick = () => { board.flip(); render() }
 el('pause').onclick = () => {
+  failed = false
   paused = !paused
   selected = null
   stop()
@@ -66,7 +82,7 @@ function render() {
   const whiteBelow = board.orientation() === 'white'
   for (const side of ['w','b']) {
     const row = el((side === 'w') === whiteBelow ? 'bottom' : 'top')
-    row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png">' + name(side) + ' · ' + color[side]
+    row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png">' + name(side) + ' · ' + color(side)
     row.classList.toggle('active', !paused && !game.isGameOver() && game.turn() === side)
   }
   const targets = selected ? game.moves({square:selected, verbose:true}).map(m => m.to) : []
@@ -77,29 +93,46 @@ function render() {
     square.classList.toggle('target', targets.includes(key))
   }
 }
-function refresh() {
+function localize() {
+  for (const id of ['w', 'b']) {
+    for (const option of el(id).options) option.textContent = t('Stufe ', 'Level ') + option.value
+  }
+  updateDisplay()
+}
+function updateDisplay() {
   const side = game.turn()
   const over = game.isGameOver()
+  if (!moves.length) el('moves').textContent = t('Noch keine Züge', 'No moves yet')
   el('pause').disabled = over
-  el('pause').textContent = paused ? 'Fortsetzen' : 'Pause'
+  el('pause').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
   el('save').disabled = !moves.length
-  let message = color[side] + ' ist am Zug' + (game.inCheck() ? ' · Schach' : '')
-  if (paused) message = 'Partie pausiert'
+  let message = color(side) + t(' ist am Zug', ' to move')
+  if (game.inCheck()) message += t(' · Schach', ' · Check')
+  if (paused) message = t('Partie pausiert', 'Game paused')
+  if (failed) message = t('Stockfish-Fehler · Mit Fortsetzen erneut versuchen', 'Stockfish error · Press Resume to retry')
   if (over) {
-    stop()
-    const mate = game.isCheckmate()
-    game.header('Result', mate ? (side === 'w' ? '0-1' : '1-0') : '1/2-1/2')
-    message = mate ? 'Schachmatt · ' + color[last.color] + ' gewinnt' :
-      game.isStalemate() ? 'Remis · Patt' : game.isThreefoldRepetition() ?
-        'Remis · Stellungswiederholung' : game.isInsufficientMaterial() ?
-          'Remis · Zu wenig Material' : 'Remis · 50-Züge-Regel'
+    if (game.isCheckmate()) message = t('Schachmatt · ', 'Checkmate · ') + color(last.color) + t(' gewinnt', ' wins')
+    else if (game.isStalemate()) message = t('Remis · Patt', 'Draw · Stalemate')
+    else if (game.isThreefoldRepetition()) message = t('Remis · Stellungswiederholung', 'Draw · Threefold repetition')
+    else if (game.isInsufficientMaterial()) message = t('Remis · Zu wenig Material', 'Draw · Insufficient material')
+    else message = t('Remis · 50-Züge-Regel', 'Draw · 50-move rule')
   }
   el('status').textContent = message
   render()
-  if (!paused && !over && side !== human) timer = setTimeout(() => think(side), 470)
+}
+function refresh() {
+  updateDisplay()
+  if (game.isGameOver()) {
+    stop()
+    game.header('Result', game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : '1/2-1/2')
+  } else if (!paused && game.turn() !== human) {
+    turnStart = performance.now()
+    think(game.turn())
+  }
 }
 function play(move) {
   last = game.move(move)
+  playSound(game.isGameOver() ? 'end' : game.inCheck() ? 'check' : last.captured ? 'capture' : 'move')
   selected = null
   moves.push(last.from + last.to + (last.promotion || ''))
   board.position(game.fen(), false)
@@ -120,9 +153,8 @@ function play(move) {
 function think(side) {
   const fail = () => {
     stop()
-    paused = true
+    failed = paused = true
     refresh()
-    el('status').textContent = 'Stockfish-Fehler · Mit Fortsetzen erneut versuchen'
   }
   try {
     let worker = workers[side]
@@ -141,8 +173,9 @@ function think(side) {
       if (data.startsWith('bestmove ')) {
         clearTimeout(timer)
         const uci = data.split(' ')[1]
-        try { play({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]}) }
-        catch { fail() }
+        readyMove = game.moves({verbose:true}).find(move => move.lan === uci)
+        if (readyMove) scheduleMove()
+        else fail()
       }
     }
     timer = setTimeout(fail, 30000)
@@ -202,3 +235,5 @@ surface.onpointerup = surface.onpointercancel = e => {
 window.onresize = () => { board.resize(); render() }
 configure(false)
 start()
+localize()
+listen(localize, scheduleMove)

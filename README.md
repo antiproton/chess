@@ -1,6 +1,6 @@
-# Web Chess · Online Schach 0.1.0
+# Web Chess · Online Schach 0.1.1
 
-Play either side against Stockfish 18 Lite or watch two independently configured engines play. German interface, tap or drag moves, pause, flip the board and export PGN. Mode and color apply on **Neue Partie**. Each bot reads its skill setting before searching. Refreshing clears the game.
+Play either side against Stockfish 18 Lite or watch two independently configured engines play. German and English interface, tap or drag moves, pause, flip the board and export PGN. Mode and color apply on **Neue Partie**. Each bot reads its skill setting before searching. Refreshing clears the game.
 
 ## Run
 
@@ -13,3 +13,7 @@ Web Chess is distributed under GPLv3 (LICENSE). Runtime files are included. The 
 - Stockfish.js 18.0.0, single-thread Lite build, GPLv3. [Corresponding upstream source and build instructions](https://github.com/nmrugg/stockfish.js/tree/3f5d4d17bee569cbec41d5f6abed23717eb17c01). Worker and WASM from stockfish/src.
 - [Chessboard.js](https://chessboardjs.com/) 1.0.0 and jQuery 3.7.1 (MIT), [chess.js](https://github.com/jhlywa/chess.js) 1.4.0 (BSD-2-Clause). See vendor/NOTICES.txt.
 - Wikipedia chess pieces by Cburnett from stockfish/examples/img/chesspieces/wikipedia, shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Original set](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard).
+
+## Preferences
+
+Switch languages during play. Sound effects are synthesized locally with Web Audio after a user gesture. The slider sets the minimum bot turn duration (0.5–5 s), including the fixed 500 ms engine search. Loading or slower devices may take longer. These settings persist in browser local storage when available.
