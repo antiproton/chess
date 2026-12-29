@@ -4,10 +4,10 @@ const speed = document.getElementById('speed')
 const output = document.getElementById('seconds')
 const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent])
 
-function read(key) {
+export function read(key) {
   try { return localStorage.getItem('webChess.' + key) } catch { return null }
 }
-function save(key, value) {
+export function save(key, value) {
   try { localStorage.setItem('webChess.' + key, value) } catch { /* Private browsing */ }
 }
 language.value = read('language') === 'en' ? 'en' : 'de'

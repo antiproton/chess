@@ -1,4 +1,4 @@
-# Web Chess · Online Schach 0.1.1
+# Web Chess · Online Schach 0.1.2
 
 Play either side against Stockfish 18 Lite or watch two independently configured engines play. German and English interface, tap or drag moves, pause, flip the board and export PGN. Mode and color apply on **Neue Partie**. Each bot reads its skill setting before searching. Refreshing clears the game.
 
@@ -16,4 +16,4 @@ Web Chess is distributed under GPLv3 (LICENSE). Runtime files are included. The 
 
 ## Preferences
 
-Switch languages during play. Sound effects are synthesized locally with Web Audio after a user gesture. The slider sets the minimum bot turn duration (0.5–5 s), including the fixed 500 ms engine search. Loading or slower devices may take longer. These settings persist in browser local storage when available.
+Switch languages during play. Sound effects are synthesized locally with Web Audio after a user gesture. The slider sets the minimum bot turn duration (0.5–5 s), including the fixed 500 ms engine search. Loading or slower devices may take longer. Browser local storage remembers language, sound, speed, game mode, color, both skill levels and board orientation. A reload starts a fresh game using these settings.

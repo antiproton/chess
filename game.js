@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js'
 
-import { t, interval, listen, playSound } from './preferences.js'
+import { t, interval, listen, playSound, read, save } from './preferences.js'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
@@ -23,10 +23,16 @@ const moves = []
 
 for (const side of ['w', 'b']) {
   for (const n of [0, 3, 6, 10, 15, 20]) el(side).add(new Option('Stufe ' + n, n))
-  el(side).value = '6'
+  const saved = read('level.' + side)
+  el(side).value = [...el(side).options].some(o => o.value === saved) ? saved : '6'
+  el(side).onchange = () => {
+    save('level.' + side, el(side).value)
+    render()
+  }
 }
 function configure(bots) {
   botMode = bots
+  save('mode', bots ? 'bots' : 'human')
   el('human').setAttribute('aria-pressed', !bots)
   el('bots').setAttribute('aria-pressed', bots)
   el('color').hidden = bots
@@ -35,7 +41,11 @@ function configure(bots) {
 }
 el('human').onclick = () => configure(false)
 el('bots').onclick = () => configure(true)
-el('side').onchange = () => configure(false)
+el('side').value = read('side') === 'b' ? 'b' : 'w'
+el('side').onchange = () => {
+  save('side', el('side').value)
+  configure(false)
+}
 
 function stop() {
   readyMove = null
@@ -54,7 +64,8 @@ function start() {
   last = selected = pending = null
   moves.length = 0
   game.header('White', name('w'), 'Black', name('b'))
-  board.orientation(human === 'b' ? 'black' : 'white')
+  const orientation = read('orientation.' + (human || 'bots'))
+  board.orientation(['black', 'white'].includes(orientation) ? orientation : human === 'b' ? 'black' : 'white')
   board.position(game.fen(), false)
   el('moves').textContent = ''
   refresh()
@@ -62,7 +73,11 @@ function start() {
 el('start').onclick = () => {
   if (!moves.length || game.isGameOver() || confirm(t('Aktuelle Partie beenden und neu starten?', 'End this game and start a new one?'))) start()
 }
-el('flip').onclick = () => { board.flip(); render() }
+el('flip').onclick = () => {
+  board.flip()
+  save('orientation.' + (human || 'bots'), board.orientation())
+  render()
+}
 el('pause').onclick = () => {
   failed = false
   paused = !paused
@@ -233,7 +248,7 @@ surface.onpointerup = surface.onpointercancel = e => {
   else if (repeat) { selected = null; render() }
 }
 window.onresize = () => { board.resize(); render() }
-configure(false)
+configure(read('mode') === 'bots')
 start()
 localize()
 listen(localize, scheduleMove)
