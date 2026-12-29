@@ -2,8 +2,9 @@
  * Web Chess | style.css
  * Darstellung von Schachbrett und Spielsteuerung
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.11
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.12  Reglerstile entfernt und Tonschalter neu platziert.
  * 29.12.2026  0.1.11  Spielfläche vergrößert, Rahmen verschmälert und Abstände reduziert.
  * 29.12.2026  0.1.10  Dunkles und helles Design mit höhenabhängigem Brett und mobiler Ansicht.
  * 29.12.2026  0.1.8  Digitale Uhren, Zeitnot und individuelle Zeitwahl gestaltet.
@@ -105,17 +106,14 @@ select{display:block;margin-top:6px;width:100%;appearance:none;padding-right:28p
 #customTime:not([hidden]){display:flex;gap:8px;margin-top:10px}
 #customTime label{font-size:12px}
 #customTime input{display:block;width:100%;margin-top:5px;padding:0 8px}
-.preferences{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;margin-bottom:var(--space)}
-#seconds{color:var(--ink);background:var(--soft);border-radius:5px;padding:3px 7px;margin-left:4px;font-variant-numeric:tabular-nums}
-.sound{gap:6px;cursor:pointer}
-.preferences input{margin:0;cursor:pointer;appearance:none}
-#sound{height:20px;width:35px;border-radius:20px;background:#556980;padding:3px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:var(--space)}
+.panel-title h1{margin:0;font-size:clamp(19px,2.1vw,22px);gap:7px}
+.sound{flex:none;gap:6px;cursor:pointer}
+@media(max-width:360px){.panel-title .icon{display:none}}
+#sound{margin:0;cursor:pointer;appearance:none;height:20px;width:35px;border-radius:20px;background:#556980;padding:3px}
 #sound:before{content:"";display:block;width:14px;height:14px;background:white;border-radius:50%;transition:transform .15s}
 #sound:checked{background:var(--gold)}
 #sound:checked:before{background:#172a42;transform:translateX(15px)}
-#speed{grid-column:1/-1;width:100%;height:20px;background:linear-gradient(to right,var(--accent) var(--progress),var(--line) var(--progress)) center / 100% 4px no-repeat}
-#speed::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--gold);border:2px solid #875927}
-#speed::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #875927}
 #start{width:100%;border:1px solid #edba73;background:linear-gradient(115deg,#fbd59c,#e9b46b);color:#182738;font-size:16px;height:calc(var(--control) + 4px);margin-bottom:10px}
 #start:hover{filter:brightness(1.07)}
 .tools .icon{width:16px}
@@ -146,7 +144,6 @@ dialog::backdrop{background:#081528ad}
   .panel:first-child{padding:16px 19px}
   .log h2,#status{padding:9px 0}
   aside{gap:10px}
-  .preferences{gap:6px}
   .clock{font-size:20px;padding-block:4px}
   .player-name{line-height:1.15}
   .brand img{width:34px}

@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.10
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.12  Stockfish mit Restzeiten und Zuschlägen starten und Züge sofort ausführen.
  * 29.12.2026  0.1.10  Spieler, Elo und Uhren neu angeordnet. Brett an verfügbare Fläche angepasst.
  * 29.12.2026  0.1.9  Beide Uhren immer anzeigen und Zeitwarnungen auf Zeitpartien begrenzen.
  * 29.12.2026  0.1.8  Zeitkontrolle, Zeitüberschreitung und PGN-Ergebnis integriert.
@@ -18,25 +19,14 @@
 import { ChessClock, formatTime } from './clock.js?v=0.1.9'
 import { Chess } from './vendor/chess.js'
 
-import { t, interval, listen, playSound, read, save, config } from './preferences.js?v=0.1.10'
+import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.12'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
 const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piece}.png' })
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
-let readyMove, turnStart, failed
-
-function scheduleMove() {
-  if (!readyMove) return
-  clearTimeout(timer)
-  const delay = Math.max(0, turnStart + interval() - performance.now())
-  timer = setTimeout(() => {
-    const move = readyMove
-    readyMove = null
-    play(move)
-  }, delay)
-}
+let failed
 const moves = []
 
 function strengthLabel(value) {
@@ -83,7 +73,6 @@ el('side').onchange = () => {
 }
 
 function stop() {
-  readyMove = null
   clearTimeout(timer)
   Object.values(workers).forEach(worker => worker.terminate())
   workers = {}
@@ -304,7 +293,6 @@ function refresh() {
     if (flagged) return
     game.header('Result', game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : '1/2-1/2')
   } else if (!paused && game.turn() !== human) {
-    turnStart = performance.now()
     think(game.turn())
   }
 }
@@ -349,7 +337,18 @@ function think(side) {
       worker.postMessage('setoption name UCI_LimitStrength value ' + limited)
       if (limited) worker.postMessage('setoption name UCI_Elo value ' + strength)
       worker.postMessage('position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''))
-      worker.postMessage('go movetime ' + config.engine.searchMs)
+      // Read both clocks after the worker has loaded. Stockfish budgets its own time.
+      clearTimeout(timer)
+      const now = performance.now()
+      if (!checkTime(now)) return
+      const state = clock.snapshot(now)
+      const budget = color => state.countUp
+        ? config.engine.virtualClockMs
+        : Math.max(1, Math.floor(state[color]))
+      const inc = state.countUp ? 0 : state.increment
+      // In timed games the chess clock, not the startup watchdog, ends the turn.
+      if (state.countUp) timer = setTimeout(fail, config.engine.timeoutMs)
+      worker.postMessage(`go wtime ${budget('w')} btime ${budget('b')} winc ${inc} binc ${inc}`)
     }
     const fresh = !worker
     if (fresh) worker = workers[side] = new Worker('vendor/stockfish-18-lite-single.js')
@@ -361,8 +360,8 @@ function think(side) {
       if (data.startsWith('bestmove ')) {
         clearTimeout(timer)
         const uci = data.split(' ')[1]
-        readyMove = game.moves({verbose:true}).find(move => move.lan === uci)
-        if (readyMove) scheduleMove()
+        const move = game.moves({verbose:true}).find(move => move.lan === uci)
+        if (move) play(move)
         else fail()
       }
     }
@@ -434,4 +433,4 @@ configure(read('mode', ['human', 'bots']) === 'bots', false)
 translateControls()
 start(timeSettings() || [0, 0])
 localize()
-listen(localize, scheduleMove)
+listen(localize)

@@ -1,9 +1,10 @@
 /*
  * Web Chess | preferences.js
- * Sprache, Ton, Zugtempo und lokale Einstellungen
+ * Sprache, Ton und lokale Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.10
+ * Erstellt: 29.12.2026 09:21:07 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.12  Manuelle Bot-Zugzeit aus den Einstellungen entfernt.
  * 29.12.2026  0.1.10  Designwahl speichern und Fortschritt des Zeitreglers darstellen.
  * 29.12.2026  0.1.8  Doppelton bei Zeitnot ergänzt.
  * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
@@ -13,8 +14,6 @@
  */
 const language = document.getElementById('language')
 const sound = document.getElementById('sound')
-const speed = document.getElementById('speed')
-const output = document.getElementById('seconds')
 const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent])
 
 export const config = JSON.parse(document.getElementById('settingsData').textContent)
@@ -39,13 +38,8 @@ export function save(key, value) {
 }
 language.value = read('language', ['de', 'en'])
 sound.checked = read('sound') === 'true'
-const {min, max, step} = config.speed
-Object.assign(speed, {min, max, step})
-const seconds = Number(read('speed'))
-speed.value = seconds >= min && seconds <= max ? seconds : config.defaults.speed
 
 export const t = (de, en) => language.value === 'de' ? de : en
-export const interval = () => Number(speed.value) * 1000
 
 const themeButton = document.getElementById('theme')
 function applyTheme(mode) {
@@ -59,11 +53,6 @@ themeButton.onclick = () => {
   save('theme', mode)
   applyTheme(mode)
 }
-function showSpeed() {
-  speed.style.setProperty('--progress', (speed.valueAsNumber - min) / (max - min) * 100 + '%')
-  output.textContent = Number(speed.value).toLocaleString(language.value) + ' s'
-  speed.setAttribute('aria-valuetext', output.textContent)
-}
 function translate() {
   applyTheme(document.documentElement.dataset.theme || read('theme', ['dark', 'light']))
   document.documentElement.lang = language.value
@@ -72,19 +61,13 @@ function translate() {
   language.setAttribute('aria-label', t('Sprache', 'Language'))
   document.querySelector('main > section').setAttribute('aria-label', t('Schachbrett', 'Chessboard'))
   document.getElementById('save').title = t('Partie speichern', 'Save game')
-  showSpeed()
 }
 translate()
-export function listen(onLanguage, onSpeed) {
+export function listen(onLanguage) {
   language.onchange = () => {
     save('language', language.value)
     translate()
     onLanguage()
-  }
-  speed.oninput = () => {
-    save('speed', speed.value)
-    showSpeed()
-    onSpeed()
   }
 }
 

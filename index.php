@@ -3,8 +3,9 @@
  * Web Chess | index.php
  * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.11
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.12  Zugzeitregler entfernt und Tonschalter neben die Überschrift gesetzt.
  * 29.12.2026  0.1.11  Versionsstand für das größere Brett aktualisiert.
  * 29.12.2026  0.1.10  Kopfzeile, Designwechsel und Symbole für die Bedienelemente ergänzt.
  * 29.12.2026  0.1.9  Version für die dauerhaft sichtbaren Schachuhren aktualisiert.
@@ -18,9 +19,9 @@
  * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
  * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
  */
-$version = '0.1.11';
+$version = '0.1.12';
 $config = require __DIR__ . '/config.php';
-$publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'speed', 'engine', 'board', 'clock']));
+$publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
 <!doctype html>
 <html lang="de">
@@ -48,7 +49,10 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </section>
 <aside>
 <section class="panel">
+<div class="panel-title">
 <h1><svg class="icon controls" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2"/><circle cx="15.5" cy="12" r="2"/><circle cx="10.5" cy="18" r="2"/></svg><span data-en="Game controls">Spielsteuerung</span></h1>
+<label class="sound"><input type="checkbox" id="sound"><span data-en="Sound">Ton</span></label>
+</div>
 <div class="tabs"><button id="human"><svg class="icon user" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2a7.5 5 0 0 1 15 0v2"/></svg><span data-en="Human vs Bot">Mensch vs Bot</span></button><button id="bots"><svg class="icon bot" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3h-2M2 12v3m20-3v3M9 12v2m6-2v2m-5 3h4"/></svg>Bot vs Bot</button></div>
 <div id="settings">
 <label id="color"><span data-en="My color">Meine Farbe</span><select id="side"><option value="w" data-en="White">Weiß</option><option value="b" data-en="Black">Schwarz</option></select></label>
@@ -63,11 +67,6 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <label><span data-en="Seconds">Sekunden</span><input id="secondsBase" type="number" min="0" max="59" required></label>
 <label><span data-en="+ sec/move">+ Sek./Zug</span><input id="increment" type="number" min="0" max="3600" required></label>
 </div>
-</div>
-<div class="preferences">
-<label for="speed"><span data-en="Bot move time">Zeit pro Bot-Zug</span> <output id="seconds" for="speed"></output></label>
-<label class="sound"><input type="checkbox" id="sound"><span data-en="Sound">Ton</span></label>
-<input id="speed" type="range">
 </div>
 <button id="start"><svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-en="New game">Neue Partie</span></button>
 <div class="tools"><button id="flip"><svg class="icon flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 4a8 8 0 0 1-14 4l-2-2m0 5v-5h5"/></svg><span data-en="Flip board">Brett drehen</span></button><button id="pause"><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><span>Pause</span></button></div>

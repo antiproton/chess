@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.10
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.12
 Change history (Europe/Berlin)
+2026-12-29  0.1.12  Documented automatic Stockfish time management.
 2026-12-29  0.1.10  Added a preview and instructions for switching themes.
 2026-12-29  0.1.9  Documented elapsed time in unlimited games.
 2026-12-29  0.1.8  Added time controls, increments and timeout rules.
@@ -34,13 +35,13 @@ Use the sun or moon button to switch between dark and light themes. Your browser
 2. Pick your color and set the difficulty for each bot. Select **New game** to apply the mode and color.
 3. Drag a piece or select it and then tap its destination.
 
-Each bot has its own **Target Elo**. Choose from 1320, 1500, 1700, 1900, 2100, 2300, 2500, 2700, 2900 or 3190 Elo. Both bots default to 1700. **Unlimited** turns off strength limiting while keeping the same search time per move. These are engine targets. Actual performance depends on hardware and search time.
+Each bot has its own **Target Elo**. Choose from 1320, 1500, 1700, 1900, 2100, 2300, 2500, 2700, 2900 or 3190 Elo. Both bots default to 1700. **Unlimited** turns off strength limiting. These are engine targets. Actual performance depends on hardware and search time.
 
 Changes apply to the next search. Saved choices from older versions are mapped approximately to the new settings.
 
-Adjust **Bot move time** to slow down or speed up play without changing the difficulty. You can also pause the game, flip the board, toggle sound and expand **Move history**.
+You can pause the game, flip the board, toggle sound and expand **Move history**.
 
-**Export your game with PGN before reloading.** A reload starts a new game. Your browser remembers the language, sound, game mode, color, bot levels, move time, board orientation and move history visibility.
+**Export your game with PGN before reloading.** A reload starts a new game. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
 
 ## Chess clocks
 
@@ -48,7 +49,7 @@ Choose a time control and select **New game**. With **Unlimited** (the default),
 
 Timed presets are 1+0, 3+2, 5+0, 10+0, 15+10 and 60+30. For example, 3+2 gives each side three minutes plus two seconds after each completed move. **Custom** lets you set minutes, seconds and an increment.
 
-White's clock starts when the game begins. Both thinking time and the bot move delay count. Both clocks stop during a pause and at the end of the game. In timed games, below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. Running out of time loses the game. The PGN includes the time control and result.
+White's clock starts when the game begins. Stockfish allocates its own thinking time using both remaining clock times and the increment. The board plays the engine’s move immediately. In unlimited games, the engine receives a fresh virtual clock of 30 seconds for each search so it can still manage its time. This does not limit either player’s clock. Both clocks stop during a pause and at the end of the game. In timed games, below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. Running out of time loses the game. The PGN includes the time control and result.
 
 The browser remembers the selected control across reloads. A reload starts new clocks. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
 
@@ -63,7 +64,7 @@ When updating manually, remove any old `index.html` so the server loads `index.p
 
 ## Configuration
 
-Edit [config.php](config.php) to change the defaults, available difficulty levels, timing limits, engine search time and board colors. These values are public. Saved preferences override defaults in the same browser.
+Edit [config.php](config.php) to change the defaults, available difficulty levels, time controls, virtual clock and board colors. These values are public. Saved preferences override defaults in the same browser.
 
 [Version history and file register](CHANGELOG.md) (German)
 
