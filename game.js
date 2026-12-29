@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.14
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.15
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
  * 29.12.2026  0.1.14  Ergebnisfenster und bleibende Ergebnisanzeige nach jedem Partieende.
  * 29.12.2026  0.1.13  Laufende Spielart und Bedenkzeit neben der oberen Uhr anzeigen.
  * 29.12.2026  0.1.12  Stockfish mit Restzeiten und Zuschlägen starten und Züge sofort ausführen.
@@ -18,7 +19,7 @@
  * 29.12.2026 09:21:07  0.1.1  Zugtempo, Übersetzungen und Ton integriert.
  * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
  */
-import { ChessClock, formatTime } from './clock.js?v=0.1.14'
+import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { Chess } from './vendor/chess.js'
 
 import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.12'
@@ -130,7 +131,7 @@ function over() {
 function drawClocks(state = clock.snapshot()) {
   for (const side of ['w', 'b']) {
     const display = el('clock-' + side)
-    const value = formatTime(state[side], state.countUp, t(',', '.'))
+    const value = formatTime(state[side], state.countUp)
     if (display.textContent !== value) display.textContent = value
     const low = !state.countUp && state[side] < config.clock.warningSeconds * 1000
     display.classList.toggle('low', low)

@@ -2,8 +2,9 @@
  * Web Chess | clock.js
  * Schachuhren mit Fischer-Zeitgutschrift und getrenntem Zeitgeber
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.14
+ * Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.15
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
  * 29.12.2026  0.1.14  Letzte zehn Sekunden der Restzeit mit Zehnteln anzeigen.
  * 29.12.2026  0.1.9  Verbrauchte Zeit im unbegrenzten Modus je Seite addieren.
  * 29.12.2026  0.1.8  Zeitberechnung, Zustandsübernahme und Anzeigeformat ergänzt.
@@ -52,11 +53,11 @@ export class ChessClock {
   }
 }
 
-export function formatTime(ms, countUp = false, separator = '.') {
+export function formatTime(ms, countUp = false) {
   if (!countUp && ms <= 10000) {
     // Round up so an active clock never displays zero before the flag falls.
     const tenths = Math.ceil(Math.max(0, ms) / 100)
-    return '00:' + String(Math.floor(tenths / 10)).padStart(2, '0') + separator + tenths % 10
+    return '00:' + String(Math.floor(tenths / 10)).padStart(2, '0') + ':' + tenths % 10
   }
   const total = countUp ? Math.floor(ms / 1000) : Math.ceil(ms / 1000)
   const pad = n => String(n).padStart(2, '0')
