@@ -6,7 +6,8 @@ Die Zeitangaben beziehen sich auf die Aufnahme in dieses Projekt und auf die Än
 
 | Version | Datum | Änderungen |
 |---|---|---|
-| 0.1.25 | 29.12.2026 | Bot vs Bot zeigt jeden Zug nach mindestens 1,5 Sekunden. Die zusätzliche Wartezeit kostet keine Bedenkzeit. |
+| 0.1.26 | 29.12.2026 | „Neue Partie“ bereitet das Brett vor. Erst der grüne Startknopf startet Uhren und Spiel. |
+| [0.1.25](https://github.com/antiproton/chess/commit/e55812f58e29b5973a7d76cd03c0e493630fee92) | 29.12.2026 | Bot vs Bot zeigt jeden Zug nach mindestens 1,5 Sekunden. Die zusätzliche Wartezeit kostet keine Bedenkzeit. |
 | [0.1.24](https://github.com/antiproton/chess/commit/948cc737f3394947afcfe59bbf39f9dc727a4b44) | 29.12.2026 | „Neu starten“ stellt die Grundstellung wieder her. Uhren und Bots warten bis zum Klick auf „Neue Partie“, auch nach dem Neuladen. |
 | [0.1.23](https://github.com/antiproton/chess/commit/bb99321cafbded9c25c71ee937df3c253b04bb9c) | 29.12.2026 | Beim Neustart mit Bot als Weiß bleibt die Grundstellung 1,5 Sekunden sichtbar. Beide Uhren warten auf den Spielbeginn. |
 | [0.1.22](https://github.com/antiproton/chess/commit/205316ec410331d4dd036607f54c2538293e3b74) | 29.12.2026 | Zweisprachiger Neustartdialog im Spiel-Design mit Vorschau auf Farben, Spielstärke und Bedenkzeit. |
@@ -43,14 +44,14 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 |---|---|---|---|
 | [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5, 0.1.19 |
 | [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.5, 0.1.19 |
-| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25 |
+| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26 |
 | [LICENSE](LICENSE) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
-| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.24, 0.1.25 |
+| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.24, 0.1.25, 0.1.26 |
 | [clock.js](clock.js) | 29.12.2026 | 29.12.2026 | 0.1.8, 0.1.9, 0.1.14, 0.1.15, 0.1.19 |
 | [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.10, 0.1.12, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.25 |
 | [docs/web-chess.png](docs/web-chess.png) | 29.12.2026 | 29.12.2026 | 0.1.10, 0.1.11, 0.1.12, 0.1.13 |
-| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25 |
-| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25 |
+| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26 |
+| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26 |
 | [openings.js](openings.js) | 29.12.2026 | 29.12.2026 | 0.1.18, 0.1.19 |
 | [package-lock.json](package-lock.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [package.json](package.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
@@ -67,7 +68,7 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 | [pieces/wQ.png](pieces/wQ.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/wR.png](pieces/wR.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [preferences.js](preferences.js) | 29.12.2026 09:21:07 | 29.12.2026 | 0.1.1, 0.1.2, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.12, 0.1.19 |
-| [style.css](style.css) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.19, 0.1.20, 0.1.21, 0.1.22 |
+| [style.css](style.css) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.26 |
 | [vendor/NOTICES.txt](vendor/NOTICES.txt) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [vendor/chess.js](vendor/chess.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [vendor/chessboard-1.0.0.min.css](vendor/chessboard-1.0.0.min.css) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |

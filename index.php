@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.25';
+$version = '0.1.26';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -53,6 +53,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </div>
 </div>
 <button id="start"><svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-en="New game">Neue Partie</span></button>
+<button id="begin" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8Z"/></svg>Start</button>
 <div class="tools"><button id="flip"><svg class="icon flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 4a8 8 0 0 1-14 4l-2-2m0 5v-5h5"/></svg><span data-en="Flip board">Brett drehen</span></button><button id="pause"><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><span>Pause</span></button></div>
 <div id="actions" hidden>
 <button id="offerDraw" disabled><span data-en="Offer draw">Remis anbieten</span></button>
@@ -75,7 +76,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </main>
 <dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartNote">
 <h2 id="restartTitle"><img src="pieces/wN.png" alt=""><span data-en="Reset the board?">Brett zurücksetzen?</span></h2>
-<p id="restartNote" data-en="The current game will end. The pieces return to their starting squares and the clocks stay stopped until you select “New game”.">Die aktuelle Partie endet. Die Figuren kehren in die Grundstellung zurück. Erst mit „Neue Partie“ starten die Uhren.</p>
+<p id="restartNote" data-en="The current game will end. The pieces return to their starting squares and the clocks stay stopped until you select “Start”.">Die aktuelle Partie endet. Die Figuren kehren in die Grundstellung zurück. Die Uhren bleiben bis zum Klick auf „Start“ stehen.</p>
 <dl>
 <div><dt><img src="pieces/wK.png" alt=""><span data-en="White">Weiß</span></dt><dd id="nextWhite"></dd></div>
 <div><dt><img src="pieces/bK.png" alt=""><span data-en="Black">Schwarz</span></dt><dd id="nextBlack"></dd></div>

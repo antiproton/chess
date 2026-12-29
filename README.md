@@ -12,11 +12,12 @@ Use the sun or moon button to switch between dark and light themes. Your browser
 
 ## How to play
 
-On a fresh page, the board previews your settings. Both clocks and the bots wait until you select **New game**. Reloading an existing game still resumes it automatically.
+On a fresh page, the board previews your settings. Both clocks and the bots wait until you select **Start**. Reloading an existing game still resumes it automatically.
 
 1. Choose **Human vs Bot** or **Bot vs Bot**.
-2. Pick your color and set the difficulty for each bot. Select **New game** to apply the mode and color.
-3. Drag a piece or select it and then tap its destination.
+2. Pick your color and set the difficulty for each bot. Select **New game** to prepare the board.
+3. Select **Start** to begin play.
+4. Drag a piece or select it and then tap its destination.
 
 Each bot has its own **Target Elo**. Choose from 1320, 1500, 1700, 1900, 2100, 2300, 2500, 2700, 2900 or 3190 Elo. Both bots default to 1700. **Unlimited** turns off strength limiting. These are engine targets. Actual performance depends on hardware and search time.
 
@@ -24,7 +25,7 @@ Changes apply to the next search. Saved choices from older versions are mapped a
 
 You can pause the game, flip the board, toggle sound and expand **Move history**.
 
-**Reloading the same tab resumes your game automatically.** The position, move history, side to move, time control and clocks are restored from browser session storage. The active clock keeps running during a reload. Stockfish restarts any interrupted search. Paused games stay paused and finished games keep their result. During a game, select **New game** and confirm **Reset board** to clear the game and restore the starting position. The clocks and bots stay idle even after a reload. Adjust your settings, then select **New game** again to begin.
+**Reloading the same tab resumes your game automatically.** The position, move history, side to move, time control and clocks are restored from browser session storage. The active clock keeps running during a reload. Stockfish restarts any interrupted search. Paused games stay paused and finished games keep their result. During a game, select **New game** and confirm **Reset board** to clear the game and restore the starting position. The clocks and bots stay idle even after a reload. Adjust your settings, then select **Start** to begin.
 
 Export a PGN before closing the tab if you want to keep a permanent record. Recovery requires session storage and does not sync across devices. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
 
@@ -52,13 +53,13 @@ Outside the book, Stockfish uses the game clocks and a depth limit of 10 for the
 
 ## Chess clocks
 
-The upper player row shows the current game mode and time control. Choose a time control and select **New game** to apply it. With **Unlimited** (the default), both clocks start at **00:00**. Only the side to move accumulates time. There are no time warnings or losses on time.
+The upper player row shows the current game mode and time control. Choose a time control and select **Start** on the prepared board to apply it. With **Unlimited** (the default), both clocks start at **00:00**. Only the side to move accumulates time. There are no time warnings or losses on time.
 
 Timed presets are 1+0, 3+2, 5+0, 10+0, 15+10 and 60+30. For example, 3+2 gives each side three minutes plus two seconds after each completed move. **Custom** lets you set minutes, seconds and an increment.
 
 White's clock starts when the game begins. Stockfish allocates its own thinking time using both remaining clock times and the increment. The board plays the engine’s move immediately. In unlimited games, the engine receives a fresh virtual clock of 30 seconds for each search so it can still manage its time. This does not limit either player’s clock. Both clocks stop during a pause and at the end of the game. In timed games, below 30 seconds the clock turns red and a warning sounds if audio is enabled and unlocked. The countdown shows tenths of a second for the final ten seconds. Running out of time loses the game. The PGN includes the time control and result.
 
-At game end, the result window shows the score (White first) and reason. Choose **View board** to inspect the final position and export the PGN, or **New game** to play again.
+At game end, the result window shows the score (White first) and reason. Choose **View board** to inspect the final position and export the PGN, or **New game** to prepare the next game.
 
 The browser remembers the selected control across reloads. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
 

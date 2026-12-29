@@ -11,7 +11,7 @@ const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piec
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
 let failed, decision, drawReply
-let waiting = true
+let waiting = true, prepared = false
 const moves = []
 
 const evaluation = el('evaluation')
@@ -274,6 +274,10 @@ function saveGame() {
 function readGame() {
   try {
     const data = JSON.parse(sessionStorage.getItem(gameKey))
+    if (data?.prepared === true) {
+      prepared = true
+      return null
+    }
     if (!data || data.starting) return null
     const {state, currentControl:control, human, paused, flagged, savedAt} = data
     const validTime = n => Number.isFinite(n) && n >= 0
@@ -373,10 +377,23 @@ function setup(settings, previewOnly = false) {
   ticker = setInterval(() => checkTime(), 100)
   refresh()
 }
+function prepareGame(settings) {
+  prepared = true
+  try { sessionStorage.setItem(gameKey, JSON.stringify({prepared:true})) } catch {}
+  setup(settings, true)
+  el('begin').focus()
+}
+el('begin').onclick = () => {
+  if (!waiting || !prepared) return
+  const settings = timeSettings()
+  if (!settings) return
+  prepared = false
+  setup(settings)
+}
 el('start').onclick = () => {
   const settings = timeSettings()
   if (!settings) return
-  if (waiting || over()) return setup(settings)
+  if (waiting || over()) return prepareGame(settings)
   const player = botMode ? null : el('side').value
   el('nextWhite').textContent = name('w', player)
   el('nextBlack').textContent = name('b', player)
@@ -387,8 +404,7 @@ el('start').onclick = () => {
   el('restartNow').onclick = () => {
     if (!checkTime() || over()) return
     el('restart').close()
-    try { sessionStorage.removeItem(gameKey) } catch {}
-    setup(settings, true)
+    prepareGame(settings)
   }
   el('restart').showModal()
 }
@@ -595,6 +611,8 @@ function updateDisplay() {
   const side = game.turn()
   const finished = over()
   if (!moves.length) el('moves').textContent = t('Noch keine Züge', 'No moves yet')
+  el('start').hidden = prepared
+  el('begin').hidden = !prepared
   el('pause').disabled = waiting || finished
   el('pause').classList.toggle('paused', paused)
   el('pause').querySelector('span').textContent = paused ? t('Fortsetzen', 'Resume') : 'Pause'
@@ -610,7 +628,9 @@ function updateDisplay() {
     : t('Prüfung fehlgeschlagen. Bitte erneut versuchen.', 'Evaluation failed. Please try again.')
   let message = color(side) + t(' ist am Zug', ' to move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
-  if (waiting) message = t('Zum Start „Neue Partie“ wählen', 'Select “New game” to start')
+  if (waiting) message = prepared
+    ? t('Bereit · Zum Spielen „Start“ wählen', 'Ready · Select “Start” to play')
+    : t('„Neue Partie“ zum Vorbereiten wählen', 'Select “New game” to prepare the board')
   if (paused) message = t('Partie pausiert', 'Game paused')
   if (failed) message = t('Stockfish-Fehler · Mit Fortsetzen erneut versuchen', 'Stockfish error · Press Resume to retry')
   if (finished) {
