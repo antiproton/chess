@@ -291,6 +291,11 @@ function readGame() {
     })
     if (data.decision && (!human || !['agreement', 'resignation'].includes(data.decision))) return null
     const active = paused || flagged || data.decision || replay.isGameOver() ? null : replay.turn()
+    if (!human && active && state.active === null) {
+      state.active = active
+      state.at = performance.now()
+      return {...data, replay, history}
+    }
     if (state.active !== active || (flagged && flagged !== replay.turn())) return null
     // performance.now() has a new origin after navigation. Charge elapsed wall
     // time only to the side whose clock was running, without another increment.
@@ -665,12 +670,26 @@ function appendMove(move) {
 }
 
 function think(side) {
+  const startedAt = performance.now()
+  const minimum = human ? 0 : (config.engine.botMoveIntervalMs ?? 1500)
+  const scheduleMove = move => {
+    const now = performance.now()
+    const delay = Math.max(0, minimum - (now - startedAt))
+    if (delay > 0) {
+      if (!checkTime(now)) return
+      clock.pause(now)
+      saveGame()
+    }
+    timer = setTimeout(() => {
+      if (delay > 0) clock.resume(side)
+      play(move)
+    }, delay)
+  }
   const opening = moves.length < config.engine.openingPlies
   if (opening && config.engine.openingBook) {
     const move = bookMove(game)
     if (move) {
-      // Yield between bot turns so stop() can cancel on pause, timeout or restart.
-      timer = setTimeout(() => play(move), 0)
+      scheduleMove(move)
       return
     }
   }
@@ -718,7 +737,7 @@ function think(side) {
         clearTimeout(timer)
         const uci = data.split(' ')[1]
         const move = game.moves({verbose:true}).find(move => move.lan === uci)
-        if (move) play(move)
+        if (move) scheduleMove(move)
         else fail()
       }
     }

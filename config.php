@@ -47,6 +47,7 @@ return [
             'fullMoves' => 20,    // Danach reicht eine ungefähr ausgeglichene Stellung
             'marginCp' => 30,     // Maximaler Vorteil des Bots ab dieser Zugzahl
         ],
+        'botMoveIntervalMs' => 1500,
         'openingBook' => true, // Lokale Varianten in openings.js
         'openingPlies' => 16,  // Erste 8 Züge je Seite. 0 deaktiviert die Eröffnungshilfe.
         'openingDepth' => 10,  // Maximale Suchtiefe außerhalb des Buchs, 0 für freie Suche

@@ -42,6 +42,8 @@ In **Human vs Bot**, select **Resign** and confirm to concede the game. You can 
 
 By default, the bot accepts when Stockfish gives you an advantage of at least 100 centipawns. After 20 full moves, it also accepts if the bot leads by at most 30 centipawns or you have any advantage. Adjust these thresholds in `config.php` under `engine.draw`.
 
+In **Bot vs Bot**, each move takes at least 1.5 seconds to appear, including opening moves. Engine thinking time counts toward this interval. Any extra display delay leaves the chess clocks untouched. Set `engine.botMoveIntervalMs` in `config.php` to change the interval in milliseconds or use `0` to disable it. Human vs Bot keeps its usual speed.
+
 ## Opening book
 
 Both bots can play directly from [49 opening lines](openings.js). The book matches the exact move sequence and randomly selects a continuation, weighted by how many lines include it. Legal book moves are shared across difficulty settings.
