@@ -2,8 +2,9 @@
  * Web Chess | game.js
  * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.17
+ * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.18  Buchzüge direkt spielen und frühe Stockfish-Suche begrenzen.
  * 29.12.2026  0.1.17  Vor dem ersten Start beide Uhren und Stockfish anhalten. Laufende Partien fortsetzen.
  * 29.12.2026  0.1.16  Partie je Tab sichern und nach Neuladen mit korrekten Uhren fortsetzen.
  * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
@@ -22,6 +23,7 @@
  * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
  */
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
+import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
 
 import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.12'
@@ -461,6 +463,15 @@ function appendMove(move) {
 }
 
 function think(side) {
+  const opening = moves.length < config.engine.openingPlies
+  if (opening && config.engine.openingBook) {
+    const move = bookMove(game)
+    if (move) {
+      // Yield between bot turns so stop() can cancel on pause, timeout or restart.
+      timer = setTimeout(() => play(move), 0)
+      return
+    }
+  }
   const fail = () => {
     const at = performance.now()
     if (!checkTime(at)) return
@@ -489,7 +500,9 @@ function think(side) {
       const inc = state.countUp ? 0 : state.increment
       // In timed games the chess clock, not the startup watchdog, ends the turn.
       if (state.countUp) timer = setTimeout(fail, config.engine.timeoutMs)
-      worker.postMessage(`go wtime ${budget('w')} btime ${budget('b')} winc ${inc} binc ${inc}`)
+      const depth = config.engine.openingDepth
+      const limit = opening && Number.isInteger(depth) && depth > 0 ? ' depth ' + depth : ''
+      worker.postMessage(`go wtime ${budget('w')} btime ${budget('b')} winc ${inc} binc ${inc}${limit}`)
     }
     const fresh = !worker
     if (fresh) worker = workers[side] = new Worker('vendor/stockfish-18-lite-single.js')

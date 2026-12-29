@@ -2,8 +2,9 @@
 Web Chess | CHANGELOG.md
 Versionsverlauf und Dateiverzeichnis
 Projekt: antiproton/chess | Lizenz: GPL-3.0
-Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.17
+Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
 Änderungsverlauf (Europe/Berlin)
+29.12.2026  0.1.18  Schnellere Eröffnungszüge dokumentiert.
 29.12.2026  0.1.17  Manuellen Partiestart dokumentiert.
 29.12.2026  0.1.16  Wiederaufnahme nach dem Neuladen dokumentiert.
 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
@@ -26,7 +27,8 @@ Die Zeitangaben beziehen sich auf die Aufnahme in dieses Projekt und auf die Än
 
 | Version | Datum | Änderungen |
 |---|---|---|
-| 0.1.17 | 29.12.2026 | Ohne gespeicherte Partie warten Uhren und Bots auf „Neue Partie“. |
+| 0.1.18 | 29.12.2026 | 49 Eröffnungsvarianten und schnellere Suche bei frühen Abweichungen. |
+| [0.1.17](https://github.com/antiproton/chess/commit/a689e561aa34e96b2be910deb5026ddd055b6db7) | 29.12.2026 | Ohne gespeicherte Partie warten Uhren und Bots auf „Neue Partie“. |
 | [0.1.16](https://github.com/antiproton/chess/commit/c5418144adca717d6a5b6d68c087c19eab7f11cf) | 29.12.2026 | Laufende Partie nach dem Neuladen im selben Tab fortsetzen. Pausen und Ergebnisse bleiben erhalten. |
 | [0.1.15](https://github.com/antiproton/chess/commit/6b6ab74bf8f1891dd4eea5cdd9744e93f42e45a5) | 29.12.2026 | Zehntelsekunden mit Doppelpunkt, z. B. 00:00:1. |
 | [0.1.14](https://github.com/antiproton/chess/commit/a83285794f37b919bde000546d147ba4ad7d4c7c) | 29.12.2026 | Ergebnisfenster mit Punktestand und Grund, Zehntelsekunden ab zehn Sekunden Restzeit. |
@@ -55,14 +57,15 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 |---|---|---|---|
 | [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5 |
 | [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.5 |
-| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17 |
+| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18 |
 | [LICENSE](LICENSE) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
-| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17 |
+| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17, 0.1.18 |
 | [clock.js](clock.js) | 29.12.2026 | 29.12.2026 | 0.1.8, 0.1.9, 0.1.14, 0.1.15 |
-| [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.10, 0.1.12 |
+| [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.10, 0.1.12, 0.1.18 |
 | [docs/web-chess.png](docs/web-chess.png) | 29.12.2026 | 29.12.2026 | 0.1.10, 0.1.11, 0.1.12, 0.1.13 |
-| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17 |
-| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17 |
+| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18 |
+| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18 |
+| [openings.js](openings.js) | 29.12.2026 | 29.12.2026 | 0.1.18 |
 | [package-lock.json](package-lock.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [package.json](package.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/bB.png](pieces/bB.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |

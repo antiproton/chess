@@ -3,8 +3,9 @@
  * Web Chess | config.php
  * Zentrale Vorgaben für Spiel, Engine und Darstellung
  * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.12
+ * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
  * Änderungsverlauf (Europe/Berlin)
+ * 29.12.2026  0.1.18  Eröffnungsbuch und Suchtiefe für die Eröffnung konfigurierbar gemacht.
  * 29.12.2026  0.1.12  Automatische Zeiteinteilung und virtuelle Restzeit für unbegrenzte Partien.
  * 29.12.2026  0.1.10  Standarddesign über theme einstellbar.
  * 29.12.2026  0.1.8  Bedenkzeiten, Zeitgutschriften und Warnschwelle festgelegt.
@@ -53,6 +54,9 @@ return [
         ],
     ],
     'engine' => [
+        'openingBook' => true, // Lokale Varianten in openings.js
+        'openingPlies' => 16,  // Erste 8 Züge je Seite. 0 deaktiviert die Eröffnungshilfe.
+        'openingDepth' => 10,  // Maximale Suchtiefe außerhalb des Buchs, 0 für freie Suche
         // Nur bei unbegrenzter Bedenkzeit erhält die Engine eine virtuelle Restzeit.
         // Diese wird für jede Suche erneuert und hat keinen Einfluss auf die Anzeige.
         'virtualClockMs' => 30000,

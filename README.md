@@ -2,8 +2,9 @@
 Web Chess | README.md
 Player guide, installation and licensing
 Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.17
+Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.18
 Change history (Europe/Berlin)
+2026-12-29  0.1.18  Documented the local opening book and early search limits.
 2026-12-29  0.1.17  Clarified when clocks and bots start on a fresh page.
 2026-12-29  0.1.16  Documented automatic same-tab game recovery after reload.
 2026-12-29  0.1.14  Documented game results and the final ten seconds.
@@ -50,6 +51,12 @@ You can pause the game, flip the board, toggle sound and expand **Move history**
 **Reloading the same tab resumes your game automatically.** The position, move history, side to move, time control and clocks are restored from browser session storage. The active clock keeps running during a reload. Stockfish restarts any interrupted search. Paused games stay paused and finished games keep their result. Select **New game** to start over.
 
 Export a PGN before closing the tab if you want to keep a permanent record. Recovery requires session storage and does not sync across devices. Your browser remembers the language, sound, game mode, color, bot levels, theme, board orientation and move history visibility.
+
+## Opening book
+
+Both bots can play directly from [49 opening lines](openings.js). The book matches the exact move sequence and randomly selects a continuation, weighted by how many lines include it. Legal book moves are shared across difficulty settings.
+
+Outside the book, Stockfish uses the game clocks and a depth limit of 10 for the first 16 half-moves (eight turns per side). After that it manages its time normally. In [config.php](config.php), set `openingBook` to false to skip book moves, `openingDepth` to 0 to remove the early depth cap, or `openingPlies` to 0 to disable both.
 
 ## Chess clocks
 
