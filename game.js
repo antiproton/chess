@@ -1,27 +1,4 @@
-/*
- * Web Chess | game.js
- * Spielregeln, Bedienung, Stockfish-Anbindung und PGN-Export
- * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
- * Änderungsverlauf (Europe/Berlin)
- * 29.12.2026  0.1.18  Buchzüge direkt spielen und frühe Stockfish-Suche begrenzen.
- * 29.12.2026  0.1.17  Vor dem ersten Start beide Uhren und Stockfish anhalten. Laufende Partien fortsetzen.
- * 29.12.2026  0.1.16  Partie je Tab sichern und nach Neuladen mit korrekten Uhren fortsetzen.
- * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
- * 29.12.2026  0.1.14  Ergebnisfenster und bleibende Ergebnisanzeige nach jedem Partieende.
- * 29.12.2026  0.1.13  Laufende Spielart und Bedenkzeit neben der oberen Uhr anzeigen.
- * 29.12.2026  0.1.12  Stockfish mit Restzeiten und Zuschlägen starten und Züge sofort ausführen.
- * 29.12.2026  0.1.10  Spieler, Elo und Uhren neu angeordnet. Brett an verfügbare Fläche angepasst.
- * 29.12.2026  0.1.9  Beide Uhren immer anzeigen und Zeitwarnungen auf Zeitpartien begrenzen.
- * 29.12.2026  0.1.8  Zeitkontrolle, Zeitüberschreitung und PGN-Ergebnis integriert.
- * 29.12.2026  0.1.6  Ziel-Elo je Bot an Stockfish übergeben und bisherige Stufen übernehmen.
- * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
- * 29.12.2026 09:36:51  0.1.4  Engine-Zeiten und Spielvorgaben aus der Konfiguration übernommen.
- * 29.12.2026 09:33:59  0.1.3  Zugverlauf ein- und ausblendbar gemacht.
- * 29.12.2026 09:28:30  0.1.2  Spielmodus, Farbe, Spielstärken und Ausrichtung gespeichert.
- * 29.12.2026 09:21:07  0.1.1  Zugtempo, Übersetzungen und Ton integriert.
- * 29.12.2026 09:16:15  0.1.0  Partiesteuerung und Stockfish eingebunden.
- */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'

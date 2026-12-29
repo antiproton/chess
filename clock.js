@@ -1,14 +1,4 @@
-/*
- * Web Chess | clock.js
- * Schachuhren mit Fischer-Zeitgutschrift und getrenntem Zeitgeber
- * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.15
- * Änderungsverlauf (Europe/Berlin)
- * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
- * 29.12.2026  0.1.14  Letzte zehn Sekunden der Restzeit mit Zehnteln anzeigen.
- * 29.12.2026  0.1.9  Verbrauchte Zeit im unbegrenzten Modus je Seite addieren.
- * 29.12.2026  0.1.8  Zeitberechnung, Zustandsübernahme und Anzeigeformat ergänzt.
- */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
 
 // All timestamps and balances use milliseconds in the same time domain.
 // An online client can supply a server-aligned now() and apply server snapshots.

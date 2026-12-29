@@ -1,25 +1,4 @@
-<!--
-Web Chess | CHANGELOG.md
-Versionsverlauf und Dateiverzeichnis
-Projekt: antiproton/chess | Lizenz: GPL-3.0
-Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
-Änderungsverlauf (Europe/Berlin)
-29.12.2026  0.1.18  Schnellere Eröffnungszüge dokumentiert.
-29.12.2026  0.1.17  Manuellen Partiestart dokumentiert.
-29.12.2026  0.1.16  Wiederaufnahme nach dem Neuladen dokumentiert.
-29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
-29.12.2026  0.1.14  Partieergebnis und Zehntelsekunden dokumentiert.
-29.12.2026  0.1.13  Spielartanzeige dokumentiert.
-29.12.2026  0.1.12  Automatische Zeiteinteilung dokumentiert.
-29.12.2026  0.1.11  Größere Spielfläche und neue Vorschau dokumentiert.
-29.12.2026  0.1.10  Neue Spielansicht und Designwahl dokumentiert.
-29.12.2026  0.1.9  Aufwärtszählende Schachuhren dokumentiert.
-29.12.2026  0.1.8  Schachuhren und Zeitkontrollen dokumentiert.
-29.12.2026  0.1.7  Favicon dokumentiert.
-29.12.2026  0.1.6  Elo-Auswahl und Übernahme alter Stufen dokumentiert.
-29.12.2026  Doku   Englische README mit direktem Spiellink dokumentiert.
-29.12.2026 09:39:55  0.1.5  Versionsverlauf und Dateiverzeichnis angelegt.
--->
+<!-- Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 -->
 
 # Web Chess – Versionsverlauf
 
@@ -27,7 +6,8 @@ Die Zeitangaben beziehen sich auf die Aufnahme in dieses Projekt und auf die Än
 
 | Version | Datum | Änderungen |
 |---|---|---|
-| 0.1.18 | 29.12.2026 | 49 Eröffnungsvarianten und schnellere Suche bei frühen Abweichungen. |
+| 0.1.19 | 29.12.2026 | Dateiköpfe auf Erstellungsdatum und letzte Änderung gekürzt. |
+| [0.1.18](https://github.com/antiproton/chess/commit/e51ca0ab37c1da010d1b68e59c6c28f2be4def25) | 29.12.2026 | 49 Eröffnungsvarianten und schnellere Suche bei frühen Abweichungen. |
 | [0.1.17](https://github.com/antiproton/chess/commit/a689e561aa34e96b2be910deb5026ddd055b6db7) | 29.12.2026 | Ohne gespeicherte Partie warten Uhren und Bots auf „Neue Partie“. |
 | [0.1.16](https://github.com/antiproton/chess/commit/c5418144adca717d6a5b6d68c087c19eab7f11cf) | 29.12.2026 | Laufende Partie nach dem Neuladen im selben Tab fortsetzen. Pausen und Ergebnisse bleiben erhalten. |
 | [0.1.15](https://github.com/antiproton/chess/commit/6b6ab74bf8f1891dd4eea5cdd9744e93f42e45a5) | 29.12.2026 | Zehntelsekunden mit Doppelpunkt, z. B. 00:00:1. |
@@ -55,17 +35,17 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 
 | Datei | Erstellt oder aufgenommen | Zuletzt geändert | Versionen mit Änderungen |
 |---|---|---|---|
-| [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5 |
-| [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.5 |
-| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18 |
+| [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5, 0.1.19 |
+| [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.5, 0.1.19 |
+| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 29.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19 |
 | [LICENSE](LICENSE) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
-| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17, 0.1.18 |
-| [clock.js](clock.js) | 29.12.2026 | 29.12.2026 | 0.1.8, 0.1.9, 0.1.14, 0.1.15 |
-| [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.10, 0.1.12, 0.1.18 |
+| [README.md](README.md) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17, 0.1.18, 0.1.19 |
+| [clock.js](clock.js) | 29.12.2026 | 29.12.2026 | 0.1.8, 0.1.9, 0.1.14, 0.1.15, 0.1.19 |
+| [config.php](config.php) | 29.12.2026 09:36:51 | 29.12.2026 | 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.10, 0.1.12, 0.1.18, 0.1.19 |
 | [docs/web-chess.png](docs/web-chess.png) | 29.12.2026 | 29.12.2026 | 0.1.10, 0.1.11, 0.1.12, 0.1.13 |
-| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18 |
-| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18 |
-| [openings.js](openings.js) | 29.12.2026 | 29.12.2026 | 0.1.18 |
+| [game.js](game.js) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19 |
+| [index.php](index.php) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19 |
+| [openings.js](openings.js) | 29.12.2026 | 29.12.2026 | 0.1.18, 0.1.19 |
 | [package-lock.json](package-lock.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [package.json](package.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/bB.png](pieces/bB.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
@@ -80,8 +60,8 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 | [pieces/wP.png](pieces/wP.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/wQ.png](pieces/wQ.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/wR.png](pieces/wR.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
-| [preferences.js](preferences.js) | 29.12.2026 09:21:07 | 29.12.2026 | 0.1.1, 0.1.2, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.12 |
-| [style.css](style.css) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14 |
+| [preferences.js](preferences.js) | 29.12.2026 09:21:07 | 29.12.2026 | 0.1.1, 0.1.2, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.12, 0.1.19 |
+| [style.css](style.css) | 29.12.2026 09:16:15 | 29.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.19 |
 | [vendor/NOTICES.txt](vendor/NOTICES.txt) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [vendor/chess.js](vendor/chess.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [vendor/chessboard-1.0.0.min.css](vendor/chessboard-1.0.0.min.css) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
@@ -92,4 +72,4 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 
 ## Pflege bei neuen Versionen
 
-Bei jeder Änderung das ursprüngliche Erstellungsdatum beibehalten, den Dateikopf aktualisieren und die Änderung mit Datum und Version ergänzen. Auch die Versionsübersicht und die betroffenen Zeilen im Dateiverzeichnis aktualisieren. Bei Umbenennungen den bisherigen Verlauf übernehmen.
+Im Dateikopf nur das Erstellungsdatum und das Datum der letzten Änderung führen. Das Erstellungsdatum bleibt erhalten. Änderungen ausschließlich hier im Versionsverlauf und im Dateiverzeichnis dokumentieren.

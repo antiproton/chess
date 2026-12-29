@@ -1,28 +1,4 @@
-<!--
-Web Chess | README.md
-Player guide, installation and licensing
-Project: antiproton/chess | License: GPL-3.0
-Created: 2026-12-29 09:04:40 | Updated: 2026-12-29 | Version: 0.1.18
-Change history (Europe/Berlin)
-2026-12-29  0.1.18  Documented the local opening book and early search limits.
-2026-12-29  0.1.17  Clarified when clocks and bots start on a fresh page.
-2026-12-29  0.1.16  Documented automatic same-tab game recovery after reload.
-2026-12-29  0.1.14  Documented game results and the final ten seconds.
-2026-12-29  0.1.13  Documented the current game mode and time control above the board.
-2026-12-29  0.1.12  Documented automatic Stockfish time management.
-2026-12-29  0.1.10  Added a preview and instructions for switching themes.
-2026-12-29  0.1.9  Documented elapsed time in unlimited games.
-2026-12-29  0.1.8  Added time controls, increments and timeout rules.
-2026-12-29  0.1.6  Documented target Elo settings and unlimited strength.
-2026-12-29           Docs   Added a direct link to the game and revised the English guide.
-2026-12-29 09:39:55  0.1.5  Added file headers and change history.
-2026-12-29 09:36:51  0.1.4  Centralized game, board and engine defaults in config.php.
-2026-12-29 09:33:59  0.1.3  Moved the entry point to index.php and made move history collapsible.
-2026-12-29 09:28:30  0.1.2  Added wooden squares, a blue frame and persistent preferences.
-2026-12-29 09:21:07  0.1.1  Added German and English controls, sounds and adjustable bot timing.
-2026-12-29 09:16:15  0.1.0  Added Stockfish 18 Lite, two game modes and PGN export.
-2026-12-29 09:04:40  Start  Created the repository, README and Git settings.
--->
+<!-- Created: 2026-12-29 | Updated: 2026-12-29 -->
 
 # Web Chess
 

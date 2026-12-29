@@ -1,31 +1,6 @@
 <?php
-/*
- * Web Chess | index.php
- * Startseite, Bedienelemente und Übergabe der PHP-Einstellungen
- * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
- * Änderungsverlauf (Europe/Berlin)
- * 29.12.2026  0.1.18  Versionsstand für das lokale Eröffnungsbuch angepasst.
- * 29.12.2026  0.1.17  Versionsstand für den manuellen Start aktualisiert.
- * 29.12.2026  0.1.16  Versionsstand für die automatische Wiederaufnahme aktualisiert.
- * 29.12.2026  0.1.15  Doppelpunkt vor Zehntelsekunden in beiden Sprachen.
- * 29.12.2026  0.1.14  Zweisprachiges Ergebnisfenster ergänzt.
- * 29.12.2026  0.1.13  Versionsstand für die Spielartanzeige aktualisiert.
- * 29.12.2026  0.1.12  Zugzeitregler entfernt und Tonschalter neben die Überschrift gesetzt.
- * 29.12.2026  0.1.11  Versionsstand für das größere Brett aktualisiert.
- * 29.12.2026  0.1.10  Kopfzeile, Designwechsel und Symbole für die Bedienelemente ergänzt.
- * 29.12.2026  0.1.9  Version für die dauerhaft sichtbaren Schachuhren aktualisiert.
- * 29.12.2026  0.1.8  Zweisprachige Auswahl der Bedenkzeit ergänzt.
- * 29.12.2026  0.1.7  Weißen Springer als Favicon eingebunden.
- * 29.12.2026  0.1.6  Bot-Auswahl als Ziel-Elo gekennzeichnet.
- * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
- * 29.12.2026 09:36:51  0.1.4  Einstellungen aus config.php eingebunden.
- * 29.12.2026 09:33:59  0.1.3  In index.php umbenannt und Zugverlauf einklappbar gemacht.
- * 29.12.2026 09:28:30  0.1.2  Brett und Bedienelemente neu gestaltet.
- * 29.12.2026 09:21:07  0.1.1  Sprachwahl, Ton und Zeitregler ergänzt.
- * 29.12.2026 09:16:15  0.1.0  Startseite als index.html erstellt.
- */
-$version = '0.1.18';
+/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
+$version = '0.1.19';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>

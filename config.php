@@ -1,18 +1,5 @@
 <?php
-/*
- * Web Chess | config.php
- * Zentrale Vorgaben für Spiel, Engine und Darstellung
- * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:36:51 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
- * Änderungsverlauf (Europe/Berlin)
- * 29.12.2026  0.1.18  Eröffnungsbuch und Suchtiefe für die Eröffnung konfigurierbar gemacht.
- * 29.12.2026  0.1.12  Automatische Zeiteinteilung und virtuelle Restzeit für unbegrenzte Partien.
- * 29.12.2026  0.1.10  Standarddesign über theme einstellbar.
- * 29.12.2026  0.1.8  Bedenkzeiten, Zeitgutschriften und Warnschwelle festgelegt.
- * 29.12.2026  0.1.6  Elo-Auswahl und Startwerte für beide Bots festgelegt.
- * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
- * 29.12.2026 09:36:51  0.1.4  Zentrale Einstellungen angelegt.
- */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
 // Web Chess – zentrale Einstellungen für XAMPP und Webserver.
 // Diese Werte sind im Browser sichtbar. Hier keine Zugangsdaten eintragen.
 return [

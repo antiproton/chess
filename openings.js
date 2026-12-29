@@ -1,11 +1,4 @@
-/*
- * Web Chess | openings.js
- * Lokale Eröffnungsvarianten in internationaler Schachnotation
- * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 | Zuletzt geändert: 29.12.2026 | Version: 0.1.18
- * Änderungsverlauf (Europe/Berlin)
- * 29.12.2026  0.1.18  Eröffnungsbuch mit zufälliger Variantenwahl angelegt.
- */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
 
 // Eine Variante pro Zeile, SAN ohne Zugnummern. Rochade mit dem Buchstaben O.
 // Häufigere Fortsetzungen erhalten durch die Anzahl der Varianten mehr Gewicht.

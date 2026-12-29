@@ -1,22 +1,4 @@
-/*
- * Web Chess | style.css
- * Darstellung von Schachbrett und Spielsteuerung
- * Projekt: antiproton/chess | Lizenz: GPL-3.0
- * Erstellt: 29.12.2026 09:16:15 | Zuletzt geändert: 29.12.2026 | Version: 0.1.14
- * Änderungsverlauf (Europe/Berlin)
- * 29.12.2026  0.1.14  Ergebnis und Schlussstand für beide Designs gestaltet.
- * 29.12.2026  0.1.13  Spielart zwischen Spielername und Uhr angeordnet.
- * 29.12.2026  0.1.12  Reglerstile entfernt und Tonschalter neu platziert.
- * 29.12.2026  0.1.11  Spielfläche vergrößert, Rahmen verschmälert und Abstände reduziert.
- * 29.12.2026  0.1.10  Dunkles und helles Design mit höhenabhängigem Brett und mobiler Ansicht.
- * 29.12.2026  0.1.8  Digitale Uhren, Zeitnot und individuelle Zeitwahl gestaltet.
- * 29.12.2026  0.1.5  Dateikopf und Änderungsverlauf ergänzt.
- * 29.12.2026 09:36:51  0.1.4  Brettfarben auf CSS-Variablen umgestellt.
- * 29.12.2026 09:33:59  0.1.3  Schalter für den Zugverlauf gestaltet.
- * 29.12.2026 09:28:30  0.1.2  Holzfelder und blauen Koordinatenrahmen eingeführt.
- * 29.12.2026 09:21:07  0.1.1  Sprachwahl und Ton- und Temporegler gestaltet.
- * 29.12.2026 09:16:15  0.1.0  Responsives Spielfeld gestaltet.
- */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
 :root{
   color-scheme:dark;
   --bg:#0b1524;--glow:#1b344c;--panel:#17273a;--field:#102034;--hover:#253d57;
