@@ -10,6 +10,12 @@ Use the sun or moon button to switch between dark and light themes. Your browser
 
 [![Web Chess in dark mode with two Stockfish engines](docs/web-chess.png)](https://netreal.de/chess/)
 
+## Home page
+
+The home page shows live player and offer counts. Select **Create game offer** to publish an invitation, or select the open offer count to browse available opponents. You can also choose any of the three game modes from the cards. **How to play** opens the quick guide.
+
+While playing locally, select the knight in the header to pause and go home. **Resume game** restores the board and clocks. Online matches remain at the board until the game ends and you choose **Leave board**. The language and theme switches apply to both screens.
+
 ## Human vs Human
 
 1. Open **Human vs Human**. Use a nickname of up to 20 letters, digits, spaces, periods, underscores or hyphens.
@@ -40,10 +46,10 @@ Run `node tests/online.mjs` with Node.js 18+ and PHP CLI on the path to test the
 
 ## Playing with bots
 
-On a fresh page, the board previews your settings. Both clocks and the bots wait until you select **Start**. Reloading an existing game still resumes it automatically.
+Selecting a local mode prepares the board with your saved settings. Both clocks and the bots wait until you select **Start**. Reloading an existing game still resumes it automatically.
 
 1. Choose **Human vs Bot** or **Bot vs Bot**.
-2. Pick your color and set the difficulty for each bot. Select **New game** to prepare the board.
+2. Pick your color and set the difficulty for each bot.
 3. Select **Start** to begin play.
 4. Drag a piece or select it and then tap its destination.
 

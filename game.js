@@ -1,5 +1,5 @@
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.32'
+import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.33'
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
@@ -504,6 +504,7 @@ function render() {
 }
 function localize() {
   localizeOnline()
+  homeControls()
   paintScore()
   translateControls()
   for (const id of ['w', 'b']) {
@@ -798,6 +799,7 @@ function syncOnline(next) {
     clearInterval(ticker)
     for (const modal of document.querySelectorAll('dialog[open]')) modal.close()
     document.body.classList.add('in-match')
+    document.querySelector('.brand').removeAttribute('href')
     warned.clear()
     waiting = prepared = failed = paused = false
     selected = last = pending = drag = drawReply = null
@@ -814,6 +816,7 @@ function syncOnline(next) {
   }
   const invited = !fresh && next.rematch && next.rematch!==human && match.rematch!==next.rematch
   match = next
+  if (fresh) showPage(true,true)
   flagged = next.end==='timeout' ? next.loser : null
   decision = ['resignation','agreement'].includes(next.end) ? next.end : null
   const moved = moves.length !== next.moves.length
@@ -900,10 +903,57 @@ function fitBoard() {
 }
 if ('ResizeObserver' in window) new ResizeObserver(fitBoard).observe(el('board'))
 else window.onresize = fitBoard
+function homeControls() {
+  el('backToGame').hidden=(!prepared && waiting) || !!match
+  el('backToGame').textContent=over()?t('Ergebnis ansehen','View result'):
+    prepared?t('Zum Brett','View board'):t('Partie fortsetzen','Resume game')
+}
+function showPage(play,replace=false) {
+  if (!play && match) play=true
+  if (!play && !waiting && !paused && !over()) el('pause').click()
+  document.body.classList.toggle('at-home',!play)
+  const hash=play?'#play':'#home'
+  if (location.hash!==hash) history[replace?'replaceState':'pushState'](null,'',hash)
+  if (play) {
+    boardWidth=0
+    fitBoard()
+  } else homeControls()
+  window.scrollTo(0,0)
+}
+document.querySelector('.brand').onclick=e=>{
+  e.preventDefault()
+  if (!match) showPage(false)
+}
+window.addEventListener('hashchange',()=>showPage(location.hash==='#play',true))
+el('backToGame').onclick=()=>{
+  showPage(true)
+  if (over()) el('result').showModal()
+  else if (paused) el('pause').click()
+}
+for (const mode of ['human','bots']) {
+  el('home-'+mode).onclick=()=>{
+    if (match) return showPage(true)
+    showPage(true)
+    configure(mode==='bots')
+    el('start').click()
+  }
+}
+document.querySelector('.modeHeading a').onclick=e=>{
+  e.preventDefault()
+  el('guide').open=true
+  el('guide').scrollIntoView({block:'nearest'})
+}
 configure(read('mode', ['human', 'bots']) === 'bots', false)
 translateControls()
 const savedGame = readGame()
-if (savedGame) restoreGame(savedGame)
+if (savedGame) {
+  if (location.hash!=='#home' && location.hash!=='#offers') {
+    document.body.classList.remove('at-home')
+    history.replaceState(null,'','#play')
+  }
+  restoreGame(savedGame)
+  if (location.hash==='#home') showPage(false,true)
+}
 else preview()
 window.addEventListener('pagehide', saveGame)
 el('result').addEventListener('close', saveGame)

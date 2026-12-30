@@ -27,6 +27,15 @@ function render(force=false) {
   const {offers,own,online,game}=latest
   el('netDot').classList.toggle('connected',online>0)
   const others=offers.filter(o=>o.id!==own)
+  el('visitors').textContent=online||'–'
+  el('available').textContent=offers.length
+  el('available').nextElementSibling.textContent=offers.length===1?t('offenes Angebot','open offer'):t('offene Angebote','open offers')
+  el('visitors').nextElementSibling.textContent=online===1?t('Spieler online','player online'):t('Spieler online','players online')
+  el('browseOffers').classList.toggle('invite',others.length>0)
+  el('makeOffer').querySelector('span').textContent=own?t('Angebot zurückziehen','Withdraw offer'):t('Spielangebot machen','Create game offer')
+  el('makeOffer').setAttribute('aria-haspopup',own?'false':'dialog')
+  el('homeStatus').textContent=own?t('Dein Angebot ist online. Du wirst automatisch zum Brett geleitet.','Your offer is live. The board opens automatically when matched.'):''
+
   button.hidden=!!game
   el('netMatch').hidden=!game
   el('cancelOffer').hidden=!own
@@ -112,7 +121,7 @@ async function request(action,options) {
     if (data.game || action==='create' || action==='cancel') dialog.close()
     if (!data.game && hadGame) {
       syncChat(null)
-      if (options.openOffers) history.replaceState(null,'',location.pathname+location.search+'#offers')
+      history.replaceState(null,'',options.openOffers?'#offers':'#home')
       location.reload()
       return
     }
@@ -131,6 +140,8 @@ async function request(action,options) {
     if (!errors[e.message] || e.message==='storage') {
       el('netDot').classList.remove('connected')
       el('onlineCount').textContent='Offline'
+      el('visitors').textContent='–'
+      el('homeStatus').textContent=t('Onlinespiel derzeit nicht erreichbar.','Online games are currently unavailable.')
     }
     const message=(errors[e.message]||errors.offline)()
     el(dialog.open?'offerError':'netNotice').textContent=message
@@ -163,6 +174,8 @@ export function connectOnline(onGame,allowDialog) {
   el('offerColor').value=read('offerColor',['any','w','b'])||'any'
   button.onclick=()=>{el('offerError').textContent='';dialog.showModal()}
   el('closeOffers').onclick=()=>dialog.close()
+  el('makeOffer').onclick=()=>latest.own?el('cancelOffer').click():button.click()
+  el('home-online').onclick=el('browseOffers').onclick=()=>button.click()
   el('publish').onclick=()=>{
     const choice=el('offerTime').value
     const [base,inc]=choices[choice]
