@@ -1,0 +1,57 @@
+/* Erstellt: 30.12.2026 | Letzte Änderung: 30.12.2026 */
+import assert from 'node:assert/strict'
+import {randomBytes} from 'node:crypto'
+import {spawn} from 'node:child_process'
+import {mkdtemp, copyFile, rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {setTimeout as wait} from 'node:timers/promises'
+
+const dir=await mkdtemp(join(tmpdir(),'web-chess-'))
+for (const file of ['config.php','online.php','rules.php']) {
+  await copyFile(new URL('../'+file,import.meta.url),join(dir,file))
+}
+const server=spawn(process.env.PHP_BINARY||'php',['-S','127.0.0.1:0'],{cwd:dir})
+const tokens=Array.from({length:6},()=>randomBytes(32).toString('hex'))
+try {
+  const url=await new Promise((resolve,reject)=>{
+    server.once('error',reject)
+    server.once('exit',()=>reject(Error('PHP failed to start')))
+    server.stderr.on('data',data=>{
+      const address=data.toString().match(/http:\/\/127\.0\.0\.1:\d+/)
+      if (address) resolve(address[0]+'/online.php')
+    })
+  })
+  async function send(i,action='poll',fields={}) {
+    const response=await fetch(url,{method:'POST',headers:{'X-Web-Chess':'1','Content-Type':'application/json'},
+      body:JSON.stringify({token:tokens[i],action,...fields})})
+    return response.json()
+  }
+  const offer=(i,color='w',base=60)=>send(i,'create',{name:'Player '+i,base,inc:0,color})
+  const first=await offer(0)
+  assert(first.own)
+  assert.equal((await send(0,'cancel',{id:first.own})).own,null)
+  assert.equal((await send(1)).offers.length,0)
+  const open=await offer(0)
+  const replies=await Promise.all([1,2].map(i=>send(i,'join',{id:open.own,name:'Guest'})))
+  assert.equal(replies.filter(x=>x.game).length,1)
+  const black=replies[0].game?1:2
+  const {id}=replies.find(x=>x.game).game
+  const play=(i,move,ply)=>send(i,'move',{id,move,ply})
+  assert.equal((await play(black,'e7e5',0)).error,'changed')
+  assert.equal((await play(0,'e2e5',0)).error,'illegal')
+  for (const [ply,move] of ['f2f3','e7e5','g2g4','d8h4'].entries()) {
+    assert.equal((await play(ply%2?black:0,move,ply)).game.moves.length,ply+1)
+  }
+  assert.equal((await send(0)).game.end,'board')
+  await offer(3,'w',1)
+  await offer(4,'w',1)
+  assert.equal((await send(5)).offers.length,2)
+  assert.equal((await offer(5,'b',1)).game.side,'b')
+  await wait(1100)
+  assert.equal((await send(5)).game.end,'timeout')
+  console.log('Online chess tests passed')
+} finally {
+  server.kill()
+  await rm(dir,{recursive:true,force:true})
+}

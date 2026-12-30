@@ -1,16 +1,36 @@
-<!-- Created: 2026-12-29 | Updated: 2026-12-29 -->
+<!-- Created: 2026-12-29 | Updated: 2026-12-30 -->
 
 # Web Chess
 
 **[Play Web Chess on netreal.de](https://netreal.de/chess/)**
 
-Play as White or Black against Stockfish 18 Lite, or watch two bots play each other. The engine runs in your browser. You can switch between English and German at any time using the menu in the top right.
+Play another person online, challenge Stockfish 18 Lite, or watch two bots play each other. The engine runs in your browser. You can switch between English and German at any time using the menu in the top right.
 
 Use the sun or moon button to switch between dark and light themes. Your browser remembers the selection. The board fits the available window height on desktop. On phones, move history appears directly below the board.
 
 [![Web Chess in dark mode with two Stockfish engines](docs/web-chess.png)](https://netreal.de/chess/)
 
-## How to play
+## Human vs Human
+
+1. Open **Human vs Human**. Use a nickname of up to 20 letters, digits, spaces, periods, underscores or hyphens.
+2. Select **Join** next to a public offer, or choose your preferred color and time control and select **Post game offer**. To cancel, select **Withdraw offer**.
+3. Two offers with identical time controls and compatible colors match automatically. You can continue playing locally while waiting. A match pauses the local game and opens the online board for both players. White’s clock starts immediately.
+4. Play with your own color at the bottom. You can flip the board, offer a draw, resign or export a PGN. Clocks keep running if a player disconnects. Engine evaluation and pausing are disabled during online games.
+5. Reopen the same installation in the same browser profile to reconnect. After the game, choose **View board**, save a PGN if desired, then **Leave board**. The previous local session is restored if available.
+
+Use separate browsers or profiles on the same deployment to test two players. The badge shows the number of online visitors or open offers. New offers appear automatically when the local board is idle or paused.
+
+### Hosting and data
+
+Use HTTPS and PHP with write access to the `data/` directory. Deploy `data/.htaccess` on Apache and deny public access to `data/` in equivalent server configurations. Keep runtime files private and out of updates and Git. The PHP endpoint locks the shared state during updates and validates turns, moves, clocks and results. The design is intended for small installations with a shared filesystem.
+
+Presence uses a random identifier. The browser remembers the seat token and nickname when posting or joining. The server stores hashed identifiers, nicknames, offers, clock data and game state. Only the participants can retrieve their moves via the API. Offer names are public. Update the site's privacy notice to cover this processing.
+
+The `online` section in `config.php` controls polling (1 second during play), presence (30 seconds) and expiry (one hour of inactivity). Expired records are removed on the next request. An active participant keeps the game alive. Finished games are removed after both players leave or on expiry.
+
+Run `node tests/online.mjs` with Node.js 18+ and PHP CLI on the path to test the API in a temporary directory.
+
+## Playing with bots
 
 On a fresh page, the board previews your settings. Both clocks and the bots wait until you select **Start**. Reloading an existing game still resumes it automatically.
 
@@ -63,7 +83,7 @@ White's clock starts when the game begins. Stockfish allocates its own thinking 
 
 At game end, the result window shows the score (White first) and reason. Choose **View board** to inspect the final position and export the PGN, or **New game** to prepare the next game.
 
-The browser remembers the selected control across reloads. The clock module supports timestamped snapshots for future online play. This version runs locally against bots.
+The browser remembers the selected control across reloads. Online time controls are chosen separately in the offer dialog.
 
 ## Run locally
 

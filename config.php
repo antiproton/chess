@@ -1,10 +1,12 @@
 <?php
-/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
 // Web Chess – zentrale Einstellungen für XAMPP und Webserver.
 // Diese Werte sind im Browser sichtbar. Hier keine Zugangsdaten eintragen.
 return [
+    'online' => ['inactiveSeconds'=>3600, 'presenceSeconds'=>30, 'pollMs'=>1000],
     // Persönliche Einstellungen im Browser haben Vorrang vor den Startwerten.
     'defaults' => [
+        'onlineName'=>'', 'offerColor'=>'any', 'offerTime'=>'blitz5',
         'theme' => 'dark',       // dark = Nacht, light = Tag
         'language' => 'de',       // de oder en
         'evaluation' => true,

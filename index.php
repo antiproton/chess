@@ -1,6 +1,6 @@
 <?php
-/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
-$version = '0.1.28';
+/* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
+$version = '0.1.29';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -13,6 +13,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <link rel="icon" type="image/png" sizes="80x80" href="pieces/wN.png">
 <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
 <link rel="stylesheet" href="style.css?v=<?= $version ?>">
+<meta name="poll" content="<?= (int)$config['online']['pollMs'] ?>">
 <script id="settingsData" type="application/json"><?= json_encode($publicSettings, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
 </head>
 <body>
@@ -36,6 +37,18 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <div class="panel-title">
 <h1><svg class="icon controls" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2"/><circle cx="15.5" cy="12" r="2"/><circle cx="10.5" cy="18" r="2"/></svg><span data-en="Game controls">Spielsteuerung</span></h1>
 <label class="sound"><input type="checkbox" id="sound"><span data-en="Sound">Ton</span></label>
+</div>
+<div id="netPanel">
+<button id="onlineButton"><span id="netDot" class="netDot"></span><span data-en="Human vs Human">Mensch vs Mensch</span><span id="onlineCount">…</span></button>
+<button id="cancelOffer" hidden data-en="Withdraw offer">Angebot zurückziehen</button>
+<div id="netMatch" hidden>
+<strong data-en="Online game">Online-Partie</strong>
+<span id="connection"></span>
+<div id="netDraw" hidden><p data-en="Your opponent offers a draw.">Dein Gegner bietet Remis an.</p>
+<div class="tools"><button id="agree" data-en="Accept">Annehmen</button><button id="reject" data-en="Decline">Ablehnen</button></div></div>
+<button id="exitMatch" hidden data-en="Leave board">Brett verlassen</button>
+</div>
+<div id="netNotice" role="status"></div>
 </div>
 <div class="tabs"><button id="human"><svg class="icon user" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2a7.5 5 0 0 1 15 0v2"/></svg><span data-en="Human vs Bot">Mensch vs Bot</span></button><button id="bots"><svg class="icon bot" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3h-2M2 12v3m20-3v3M9 12v2m6-2v2m-5 3h4"/></svg>Bot vs Bot</button></div>
 <div id="settings">
@@ -81,6 +94,26 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </footer>
 </aside>
 </main>
+<dialog id="offers" aria-labelledby="offersTitle">
+<h2 id="offersTitle"><span data-en="Human vs Human">Mensch vs Mensch</span><button type="button" id="closeOffers" aria-label="Schließen / Close">×</button></h2>
+<label><span data-en="Your display name">Dein Spielername</span><input id="onlineName" maxlength="20" autocomplete="nickname" placeholder="Spieler" required></label>
+<div id="offerList"></div>
+<div id="offerForm">
+<div class="offerFields">
+<label><span data-en="Your color">Deine Farbe</span><select id="offerColor"><option value="any" data-en="Random">Zufall</option><option value="w" data-en="White">Weiß</option><option value="b" data-en="Black">Schwarz</option></select></label>
+<label><span data-en="Time control">Bedenkzeit</span><select id="offerTime"></select></label>
+</div>
+<button id="publish" data-en="Post game offer">Spielangebot machen</button>
+<p data-en="Compatible offers are matched automatically. The game starts as soon as both players are matched.">Passende Angebote werden automatisch verbunden. Die Partie beginnt sofort nach der Annahme.</p>
+</div>
+<button id="withdraw" data-en="Withdraw offer" hidden>Angebot zurückziehen</button>
+<p data-en="Your nickname is public while waiting. The server stores moves, names and clocks for online play. Use a pseudonym.">Dein Name ist im Angebot öffentlich. Für das Spiel speichert der Server Namen, Züge und Uhren. Nutze ein Pseudonym.</p>
+<details><summary data-en="Online play and privacy">Datenschutz beim Onlinespiel</summary>
+<p data-en="The server counts active visitors using a random identifier. When you join or post, this browser saves the identifier and your nickname to reconnect. The server stores a hash of the identifier, your name, game settings, moves, result and clocks. The opponent sees your name and game.">Der Server zählt aktive Besucher anhand einer zufälligen Kennung. Beim Anbieten oder Annehmen speichert dieser Browser die Kennung und deinen Namen für die Rückkehr. Der Server speichert einen Prüfwert der Kennung, deinen Namen, Einstellungen, Züge, Ergebnis und Uhrstände. Dein Gegner sieht deinen Namen und die Partie.</p>
+<p data-en="Inactive offers and games expire after <?= (int)$config['online']['inactiveSeconds'] ?> seconds and are removed on the next request. You can clear saved preferences in your browser.">Inaktive Angebote und Partien verfallen nach <?= (int)$config['online']['inactiveSeconds'] ?> Sekunden und werden beim nächsten Zugriff entfernt. Gespeicherte Einstellungen kannst du im Browser löschen.</p>
+</details>
+<p id="offerError" role="alert"></p>
+</dialog>
 <dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartNote">
 <h2 id="restartTitle"><img src="pieces/wN.png" alt=""><span data-en="Reset the board?">Brett zurücksetzen?</span></h2>
 <p id="restartNote" data-en="The current game will end. The pieces return to their starting squares and the clocks stay stopped until you select “Start”.">Die aktuelle Partie endet. Die Figuren kehren in die Grundstellung zurück. Die Uhren bleiben bis zum Klick auf „Start“ stehen.</p>

@@ -1,4 +1,4 @@
-/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
 :root{
   color-scheme:dark;
   --bg:#0b1524;--glow:#1b344c;--panel:#17273a;--field:#102034;--hover:#253d57;
@@ -258,3 +258,36 @@ main>section{container-type:inline-size}
 #restartNow{background:linear-gradient(115deg,#fbd59c,#e9b46b);border-color:#edba73;color:#182738}
 #restartNow:hover{filter:brightness(1.07)}
 @media(max-width:380px){#restart dl{padding:5px 9px;font-size:13px}#restart button{padding:0 6px}}
+
+#netPanel{margin-bottom:14px}
+#netPanel [hidden],#offers [hidden],.in-match :is(.tabs,#settings,.time-settings,#start,#begin,#pause,.eval-control,#newGame,#meter){display:none}
+#netPanel button,#offers>button,#publish{width:100%}
+#onlineButton{background:var(--soft);border-color:#6284a7}
+#onlineButton:hover{border-color:var(--accent)}
+.netDot{width:8px;height:8px;background:var(--muted);border-radius:50%}
+.netDot.connected{background:#67d7a7;box-shadow:0 0 0 4px #67d7a71f}
+#onlineCount{margin-left:auto;color:var(--muted);font-size:12px}
+#onlineButton.invite{border-color:var(--gold);box-shadow:0 0 0 2px #efb15b44}
+#onlineButton.invite #onlineCount,#netNotice,#connection{color:var(--accent)}
+#cancelOffer,#exitMatch{margin-top:8px}
+#netNotice:not(:empty),#connection{display:block;font-size:13px;margin-top:8px}
+#netMatch{padding:14px;background:var(--field);border-radius:12px}
+#offers{width:445px;max-height:92dvh}
+#offers h2{font-size:22px}
+#closeOffers{flex:none;width:32px;height:32px;font-size:22px}
+#onlineName{display:block;width:100%;margin-top:6px;border-radius:9px;padding:12px;color:var(--ink);background:var(--field);border:1px solid var(--line);font-size:16px}
+.offerFields,.invitation{display:flex;align-items:center;gap:10px;margin:12px 0}
+.offerFields label:last-child{flex:1.55}
+.invitation{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.invitation div{min-width:0;overflow-wrap:anywhere;flex:1}
+.invitation small{display:block;color:var(--muted);margin-top:3px;letter-spacing:normal}
+.invitation button{flex:none}
+#offers p{color:var(--muted);font-size:13px;line-height:1.5;margin:12px 0 0}
+#offers #offerError{color:var(--accent)}
+#publish,.invitation button,#agree{background:var(--gold);color:#18263a}
+.in-match .player-name{min-width:0}
+.in-match .player-name strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in-match #status[data-state=mine]{color:var(--accent)}
+@media(max-width:420px){.offerFields{display:block}.offerFields label{display:block;margin:10px 0}#offers{padding:16px}#onlineButton{font-size:13px;padding:0 8px}}
+#offers details{font-size:13px;margin-top:12px;color:var(--muted)}
+#offers summary{cursor:pointer;color:var(--ink)}

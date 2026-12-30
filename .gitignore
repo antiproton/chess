@@ -1,3 +1,6 @@
-# Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026
+# Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026
 
 node_modules/
+
+/data/*
+!/data/.htaccess

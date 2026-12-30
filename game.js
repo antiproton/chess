@@ -1,4 +1,5 @@
-/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
+import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.29'
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
@@ -11,6 +12,7 @@ const board = Chessboard('board', { position: 'start', pieceTheme: 'pieces/{piec
 let game, human, paused, selected, drag, timer, last, pending, botMode = false
 let workers = {}
 let failed, decision, drawReply
+let match = null
 let waiting = true, prepared = false
 const moves = []
 
@@ -69,7 +71,7 @@ function analyse() {
 }
 
 function evaluatePosition() {
-  const enabled = evaluation.checked
+  const enabled = !match && evaluation.checked
   meter.hidden = el('evaluationValue').hidden = !enabled
   document.documentElement.classList.toggle('with-evaluation', enabled)
   requested = null
@@ -264,7 +266,7 @@ function checkTime(at = performance.now()) {
 // so repetition, castling rights, en passant and PGN survive a reload.
 const gameKey = 'webChess.game.v1:' + new URL('.', location.href).pathname
 function saveGame() {
-  if (!clock || waiting) return
+  if (match || !clock || waiting) return
   const {White, Black} = game.getHeaders()
   try {
     sessionStorage.setItem(gameKey, JSON.stringify({
@@ -415,7 +417,7 @@ el('start').onclick = () => {
 el('flip').onclick = () => {
   board.flip()
   paintScore()
-  save('orientation.' + (human || 'bots'), board.orientation())
+  if (!match) save('orientation.' + (human || 'bots'), board.orientation())
   saveGame()
   render()
 }
@@ -457,7 +459,7 @@ function gameSummary() {
   summary.className = 'game-summary'
   const control = document.createElement('strong')
   const mode = document.createElement('span')
-  mode.textContent = human ? t('Mensch vs Bot', 'Human vs Bot') : 'Bot vs Bot'
+  mode.textContent = match ? t('Mensch vs Mensch','Human vs Human') : human ? t('Mensch vs Bot', 'Human vs Bot') : 'Bot vs Bot'
   if (base) {
     const label = de ? t(de, en) : t('Individuell', 'Custom')
     const minutes = Math.floor(base / 60)
@@ -477,9 +479,9 @@ function render() {
     row.innerHTML = '<img alt="" src="pieces/' + side + 'K.png"><span class="player-name"></span>'
     const player = row.lastChild
     const title = document.createElement('strong')
-    title.textContent = side === human ? t('Du', 'You') : 'Stockfish'
+    title.textContent = match ? match.names[side] : side === human ? t('Du', 'You') : 'Stockfish'
     const detail = document.createElement('span')
-    detail.textContent = color(side) + (side === human ? '' : ' · ' + strengthLabel(el(side).value))
+    detail.textContent = match ? color(side) + (side===human ? t(" · Du"," · You") : "") : color(side) + (side === human ? '' : ' · ' + strengthLabel(el(side).value))
     player.append(title, detail)
     row.dataset.side = side
     const display = document.createElement('span')
@@ -501,6 +503,7 @@ function render() {
   }
 }
 function localize() {
+  localizeOnline()
   paintScore()
   translateControls()
   for (const id of ['w', 'b']) {
@@ -534,10 +537,12 @@ el('resign').onclick = () => {
 }
 el('acceptResign').onclick = () => {
   el('confirmResign').close()
+  if (match) return onlineAction('resign')
   endByDecision('resignation')
 }
 
 el('offerDraw').onclick = () => {
+  if (match) return onlineAction('draw')
   if (el('offerDraw').disabled || !checkTime()) return
   let score = null
   let worker
@@ -589,14 +594,14 @@ function resultDetails() {
   if (decision === 'agreement') {
     return {score:'½–½', pgn:'1/2-1/2', outcome:t('Remis', 'Draw'), reason:t('Remis vereinbart', 'Draw by agreement')}
   }
-  const loser = decision === 'resignation' ? human : flagged || (game.isCheckmate() ? game.turn() : null)
+  const loser = decision === 'resignation' ? (match?.loser || human) : flagged || (game.isCheckmate() ? game.turn() : null)
   if (loser) {
     const winner = loser === 'w' ? 'b' : 'w'
     return {
       score: winner === 'w' ? '1–0' : '0–1',
       pgn: winner === 'w' ? '1-0' : '0-1',
       outcome: color(winner) + t(' gewinnt', ' wins'),
-      reason: decision === 'resignation' ? color(human) + t(' hat aufgegeben', ' resigned')
+      reason: decision === 'resignation' ? color(loser) + t(' hat aufgegeben', ' resigned')
         : flagged ? t('Zeitüberschreitung', 'Time expired') : t('Schachmatt', 'Checkmate')
     }
   }
@@ -625,12 +630,14 @@ function updateDisplay() {
   el('resign').disabled = !human || waiting || finished
   el('offerDraw').disabled = !human || waiting || finished || paused || side !== human ||
     Boolean(drawWorker) || drawReply === 'declined'
+  if (match) el('offerDraw').disabled = finished || !!match.draw
   const reply = el('drawReply')
   reply.hidden = !human || waiting || finished || paused || !(drawWorker || drawReply)
   reply.textContent = drawWorker ? t('Stockfish prüft das Remisangebot …', 'Stockfish is evaluating the offer…')
     : drawReply === 'declined' ? t('Remis abgelehnt. Du bist am Zug.', 'Draw declined. Your move.')
     : t('Prüfung fehlgeschlagen. Bitte erneut versuchen.', 'Evaluation failed. Please try again.')
   let message = color(side) + t(' ist am Zug', ' to move')
+  if (match && side===human) message=t('Du bist am Zug','Your move')
   if (game.inCheck()) message += t(' · Schach', ' · Check')
   if (waiting) message = prepared
     ? t('Bereit · Zum Spielen „Start“ wählen', 'Ready · Select “Start” to play')
@@ -644,7 +651,7 @@ function updateDisplay() {
     el('reason').textContent = reason
     message = score + ' · ' + outcome + ' · ' + reason
   }
-  el('status').dataset.state = finished ? 'end' : paused ? 'paused' : side
+  el('status').dataset.state = finished ? 'end' : paused ? 'paused' : match && side===human ? 'mine' : side
   el('status').textContent = message
   render()
 }
@@ -660,12 +667,16 @@ function refresh(showResult = true) {
     if (el('restart').open) el('restart').close()
     if (el('confirmResign').open) el('confirmResign').close()
     if (showResult) el('result').showModal()
-  } else if (!paused && game.turn() !== human) {
+  } else if (!match && !paused && game.turn() !== human) {
     think(game.turn())
   }
   saveGame()
 }
 function play(move) {
+  if (match) {
+    if (!over() && game.turn()===human) onlineAction('move',{move:move.from+move.to+(move.promotion||''),ply:moves.length})
+    return
+  }
   const at = performance.now()
   if (paused || over() || !checkTime(at)) return
   cancelOffer()
@@ -771,6 +782,52 @@ function think(side) {
   } catch { fail() }
 }
 
+function syncOnline(next) {
+  const fresh = match?.id !== next.id
+  const changed = fresh || next.moves.length !== moves.length || match.end !== next.end || match.draw !== next.draw
+  if (fresh) {
+    if (!waiting && !paused && !over()) el('pause').click()
+    stop()
+    clearInterval(ticker)
+    for (const modal of document.querySelectorAll('dialog[open]')) modal.close()
+    document.body.classList.add('in-match')
+    warned.clear()
+    waiting = prepared = failed = paused = false
+    selected = last = pending = drag = drawReply = null
+    game = new Chess()
+    human = next.side
+    moves.length = 0
+    el('moves').textContent = ''
+    game.header('White', next.names.w, 'Black', next.names.b, 'TimeControl', next.base ? next.base+'+'+next.inc : '-')
+    currentControl = Object.values(presets).find(a=>a[0]===next.base && a[1]===next.inc) || [next.base,next.inc]
+    board.orientation(human==='w'?'white':'black')
+    clock = new ChessClock(next.base,next.inc)
+    ticker = setInterval(()=>drawClocks(),100)
+    playSound('move')
+  }
+  match = next
+  flagged = next.end==='timeout' ? next.loser : null
+  decision = ['resignation','agreement'].includes(next.end) ? next.end : null
+  const moved = moves.length !== next.moves.length
+  if (fresh || moved || next.end) {
+    selected = pending = null
+    if (drag) drag.piece.style.cssText = ''
+    drag = null
+    if (el('promotion').open) el('promotion').close()
+    for (const uci of next.moves.slice(moves.length)) {
+      last = game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})
+      appendMove(last)
+    }
+    if (fresh || moved) board.position(game.fen(),false)
+  }
+  clock.restore({...next.time,active:next.end?null:game.turn(),at:performance.now(),
+    countUp:!next.base,increment:next.inc*1000})
+  if (!changed) return
+  if (next.end) playSound('end')
+  else if (moved) playSound(game.inCheck()?'check':last?.captured?'capture':'move')
+  refresh()
+}
+
 function squareAt(e) {
   return document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-square]')?.dataset.square
 }
@@ -840,3 +897,4 @@ window.addEventListener('pagehide', saveGame)
 el('result').addEventListener('close', saveGame)
 localize()
 listen(localize)
+connectOnline(syncOnline,()=>waiting || paused)
