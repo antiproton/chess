@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-$version = '0.1.29';
+$version = '0.1.30';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -86,8 +86,6 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </section>
 <footer>
 <nav>
-<a href="https://netreal.de/impressum.php" target="_blank" rel="noopener noreferrer" data-en="Legal notice">Impressum</a>
-<a href="https://netreal.de/datenschutz.php#schach" target="_blank" rel="noopener noreferrer" data-en="Privacy">Datenschutz</a>
 <a href="https://github.com/antiproton/chess" target="_blank" rel="noopener noreferrer" data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</a>
 </nav>
 <div>© <?= date('Y') ?> Dr. Ralf Urban · NetReal · Stockfish 18 Lite</div>
@@ -107,11 +105,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <p data-en="Compatible offers are matched automatically. The game starts as soon as both players are matched.">Passende Angebote werden automatisch verbunden. Die Partie beginnt sofort nach der Annahme.</p>
 </div>
 <button id="withdraw" data-en="Withdraw offer" hidden>Angebot zurückziehen</button>
-<p data-en="Your nickname is public while waiting. The server stores moves, names and clocks for online play. Use a pseudonym.">Dein Name ist im Angebot öffentlich. Für das Spiel speichert der Server Namen, Züge und Uhren. Nutze ein Pseudonym.</p>
-<details><summary data-en="Online play and privacy">Datenschutz beim Onlinespiel</summary>
-<p data-en="The server counts active visitors using a random identifier. When you join or post, this browser saves the identifier and your nickname to reconnect. The server stores a hash of the identifier, your name, game settings, moves, result and clocks. The opponent sees your name and game.">Der Server zählt aktive Besucher anhand einer zufälligen Kennung. Beim Anbieten oder Annehmen speichert dieser Browser die Kennung und deinen Namen für die Rückkehr. Der Server speichert einen Prüfwert der Kennung, deinen Namen, Einstellungen, Züge, Ergebnis und Uhrstände. Dein Gegner sieht deinen Namen und die Partie.</p>
-<p data-en="Inactive offers and games expire after <?= (int)$config['online']['inactiveSeconds'] ?> seconds and are removed on the next request. You can clear saved preferences in your browser.">Inaktive Angebote und Partien verfallen nach <?= (int)$config['online']['inactiveSeconds'] ?> Sekunden und werden beim nächsten Zugriff entfernt. Gespeicherte Einstellungen kannst du im Browser löschen.</p>
-</details>
+<p data-en="Your display name is visible to other players.">Dein Spielername ist für andere sichtbar.</p>
 <p id="offerError" role="alert"></p>
 </dialog>
 <dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartNote">

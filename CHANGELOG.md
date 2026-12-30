@@ -6,7 +6,8 @@ Die Zeitangaben beziehen sich auf die Aufnahme in dieses Projekt und auf die Än
 
 | Version | Datum | Änderungen |
 |---|---|---|
-| 0.1.29 | 30.12.2026 | Mensch vs Mensch mit öffentlichen Angeboten, automatischer Vermittlung, serverseitiger Zugprüfung, Uhren und Wiederaufnahme. |
+| 0.1.30 | 30.12.2026 | Betreiberlinks aus der Fußzeile und ausführlichen Datenschutzhinweis aus dem Angebotsfenster entfernt. |
+| [0.1.29](https://github.com/antiproton/chess/commit/95a6c6757c777121faf643e280d01db043d121aa) | 30.12.2026 | Mensch vs Mensch mit öffentlichen Angeboten, automatischer Vermittlung, serverseitiger Zugprüfung, Uhren und Wiederaufnahme. |
 | [0.1.28](https://github.com/antiproton/chess/commit/79d3335650a75ba41374a72a31a271077ed7f8f9) | 29.12.2026 | Fußzeile mit direkten Links zu Impressum, Schach-Datenschutz und Quellcode sowie Betreiberangabe. |
 | [0.1.27](https://github.com/antiproton/chess/commit/cff0c2b3acbe94b894b5bc4fec67849ee311cb41) | 29.12.2026 | Die Stellungsbewertung in der Spielsteuerung nennt die führende Farbe und ihren Vorteil. |
 | [0.1.26](https://github.com/antiproton/chess/commit/b2abddf0821692210f8cefcba80ecf965a4371d2) | 29.12.2026 | „Neue Partie“ bereitet das Brett vor. Erst der grüne Startknopf startet Uhren und Spiel. |
@@ -46,20 +47,25 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 | Datei | Erstellt oder aufgenommen | Zuletzt geändert | Versionen mit Änderungen |
 |---|---|---|---|
 | [.gitattributes](.gitattributes) | 29.12.2026 09:04:40 | 29.12.2026 | Start, 0.1.5, 0.1.19 |
-| [data/.htaccess](data/.htaccess) | 30.12.2026 | 30.12.2026 | 0.1.29 |
-| [online.js](online.js) | 30.12.2026 | 30.12.2026 | 0.1.29 |
-| [online.php](online.php) | 30.12.2026 | 30.12.2026 | 0.1.29 |
-| [rules.php](rules.php) | 30.12.2026 | 30.12.2026 | 0.1.29 |
-| [tests/online.mjs](tests/online.mjs) | 30.12.2026 | 30.12.2026 | 0.1.29 |
+| [data/.htaccess](data/.htaccess) | 30.12.2026 | 30.12.2026 | 0.1.30 | 30.12.2026 | Betreiberlinks aus der Fußzeile und ausführlichen Datenschutzhinweis aus dem Angebotsfenster entfernt. |
+| [0.1.29](https://github.com/antiproton/chess/commit/95a6c6757c777121faf643e280d01db043d121aa) |
+| [online.js](online.js) | 30.12.2026 | 30.12.2026 | 0.1.30 | 30.12.2026 | Betreiberlinks aus der Fußzeile und ausführlichen Datenschutzhinweis aus dem Angebotsfenster entfernt. |
+| [0.1.29](https://github.com/antiproton/chess/commit/95a6c6757c777121faf643e280d01db043d121aa) |
+| [online.php](online.php) | 30.12.2026 | 30.12.2026 | 0.1.30 | 30.12.2026 | Betreiberlinks aus der Fußzeile und ausführlichen Datenschutzhinweis aus dem Angebotsfenster entfernt. |
+| [0.1.29](https://github.com/antiproton/chess/commit/95a6c6757c777121faf643e280d01db043d121aa) |
+| [rules.php](rules.php) | 30.12.2026 | 30.12.2026 | 0.1.30 | 30.12.2026 | Betreiberlinks aus der Fußzeile und ausführlichen Datenschutzhinweis aus dem Angebotsfenster entfernt. |
+| [0.1.29](https://github.com/antiproton/chess/commit/95a6c6757c777121faf643e280d01db043d121aa) |
+| [tests/online.mjs](tests/online.mjs) | 30.12.2026 | 30.12.2026 | 0.1.30 | 30.12.2026 | Betreiberlinks aus der Fußzeile und ausführlichen Datenschutzhinweis aus dem Angebotsfenster entfernt. |
+| [0.1.29](https://github.com/antiproton/chess/commit/95a6c6757c777121faf643e280d01db043d121aa) |
 | [.gitignore](.gitignore) | 29.12.2026 09:16:15 | 30.12.2026 | 0.1.0, 0.1.5, 0.1.19, 0.1.29 |
-| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 30.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26, 0.1.27, 0.1.28, 0.1.29 |
+| [CHANGELOG.md](CHANGELOG.md) | 29.12.2026 | 30.12.2026 | 0.1.5, Doku, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26, 0.1.27, 0.1.28, 0.1.29, 0.1.30 |
 | [LICENSE](LICENSE) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [README.md](README.md) | 29.12.2026 09:04:40 | 30.12.2026 | Start, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, Doku, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.24, 0.1.25, 0.1.26, 0.1.27, 0.1.29 |
 | [clock.js](clock.js) | 29.12.2026 | 29.12.2026 | 0.1.8, 0.1.9, 0.1.14, 0.1.15, 0.1.19 |
 | [config.php](config.php) | 29.12.2026 09:36:51 | 30.12.2026 | 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.10, 0.1.12, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.25, 0.1.29 |
 | [docs/web-chess.png](docs/web-chess.png) | 29.12.2026 | 29.12.2026 | 0.1.10, 0.1.11, 0.1.12, 0.1.13 |
 | [game.js](game.js) | 29.12.2026 09:16:15 | 30.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.8, 0.1.9, 0.1.10, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26, 0.1.27, 0.1.29 |
-| [index.php](index.php) | 29.12.2026 09:16:15 | 30.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26, 0.1.27, 0.1.28, 0.1.29 |
+| [index.php](index.php) | 29.12.2026 09:16:15 | 30.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8, 0.1.9, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.15, 0.1.16, 0.1.17, 0.1.18, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.23, 0.1.24, 0.1.25, 0.1.26, 0.1.27, 0.1.28, 0.1.29, 0.1.30 |
 | [openings.js](openings.js) | 29.12.2026 | 29.12.2026 | 0.1.18, 0.1.19 |
 | [package-lock.json](package-lock.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [package.json](package.json) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
@@ -76,7 +82,7 @@ Die Historie von `index.php` enthält auch den früheren Namen `index.html`. Fü
 | [pieces/wQ.png](pieces/wQ.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [pieces/wR.png](pieces/wR.png) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [preferences.js](preferences.js) | 29.12.2026 09:21:07 | 29.12.2026 | 0.1.1, 0.1.2, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.12, 0.1.19 |
-| [style.css](style.css) | 29.12.2026 09:16:15 | 30.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.26, 0.1.27, 0.1.28, 0.1.29 |
+| [style.css](style.css) | 29.12.2026 09:16:15 | 30.12.2026 | 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.8, 0.1.10, 0.1.11, 0.1.12, 0.1.13, 0.1.14, 0.1.19, 0.1.20, 0.1.21, 0.1.22, 0.1.26, 0.1.27, 0.1.28, 0.1.29, 0.1.30 |
 | [vendor/NOTICES.txt](vendor/NOTICES.txt) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [vendor/chess.js](vendor/chess.js) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |
 | [vendor/chessboard-1.0.0.min.css](vendor/chessboard-1.0.0.min.css) | 29.12.2026 09:16:15 | 29.12.2026 09:16:15 | 0.1.0 |

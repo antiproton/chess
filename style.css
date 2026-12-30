@@ -289,5 +289,3 @@ main>section{container-type:inline-size}
 .in-match .player-name strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .in-match #status[data-state=mine]{color:var(--accent)}
 @media(max-width:420px){.offerFields{display:block}.offerFields label{display:block;margin:10px 0}#offers{padding:16px}#onlineButton{font-size:13px;padding:0 8px}}
-#offers details{font-size:13px;margin-top:12px;color:var(--muted)}
-#offers summary{cursor:pointer;color:var(--ink)}
