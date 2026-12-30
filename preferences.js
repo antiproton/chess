@@ -1,4 +1,4 @@
-/* Erstellt: 29.12.2026 | Letzte Änderung: 29.12.2026 */
+/* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
 const language = document.getElementById('language')
 const sound = document.getElementById('sound')
 const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent])
@@ -10,8 +10,12 @@ for (const [key, color] of Object.entries(config.board)) {
 
 // Keep the storage keys and sound format from earlier releases.
 export function read(key, allowed) {
-  let stored
-  try { stored = localStorage.getItem('webChess.' + key) } catch { /* Storage unavailable */ }
+  let stored = null
+  try {
+    stored = window.chessStorage && key !== 'seat'
+      ? window.chessStorage.get(key)
+      : localStorage.getItem('webChess.' + key)
+  } catch {}
   const fallback = String(config.defaults[key])
   if (key === 'sound') {
     if (stored === 'on') return 'true'
@@ -21,7 +25,10 @@ export function read(key, allowed) {
   return stored
 }
 export function save(key, value) {
-  try { localStorage.setItem('webChess.' + key, value) } catch { /* Private browsing */ }
+  try {
+    if (window.chessStorage && key !== 'seat') window.chessStorage.set(key, String(value))
+    else localStorage.setItem('webChess.' + key, value)
+  } catch {}
 }
 language.value = read('language', ['de', 'en'])
 sound.checked = read('sound') === 'true'

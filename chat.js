@@ -1,5 +1,5 @@
 /* Erstellt: 30.12.2026 | Letzte Änderung: 30.12.2026 */
-import {t,read,save,config,playSound} from './preferences.js?v=0.1.12'
+import {t,read,save,config,playSound} from './preferences.js?v=0.1.34'
 
 const el=id=>document.getElementById(id)
 const log=el('chatLog'), input=el('chatInput'), remote=el('remoteVideo'), self=el('selfVideo')

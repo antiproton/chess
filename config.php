@@ -3,6 +3,7 @@
 // Web Chess – zentrale Einstellungen für XAMPP und Webserver.
 // Diese Werte sind im Browser sichtbar. Hier keine Zugangsdaten eintragen.
 return [
+    'siteExtras' => true,
     'online' => ['inactiveSeconds'=>3600, 'presenceSeconds'=>30, 'pollMs'=>1000, 'chatHistory'=>50],
     // Persönliche Einstellungen im Browser haben Vorrang vor den Startwerten.
     'iceServers' => [['urls'=>'stun:stun.cloudflare.com:3478']],

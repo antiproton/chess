@@ -1,7 +1,11 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-$version = '0.1.33';
+$version = '0.1.34';
 $config = require __DIR__ . '/config.php';
+$site = [];
+if (!empty($config['siteExtras']) && is_file(__DIR__.'/genialschach.local.php')) {
+    $site = require __DIR__.'/genialschach.local.php';
+}
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServers', 'levels', 'engine', 'board', 'clock']));
 ?>
 <!doctype html>
@@ -120,6 +124,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServe
 </div>
 </section>
 <footer>
+<?= $site['links'] ?? '' ?>
 <nav>
 <a href="https://github.com/antiproton/chess" target="_blank" rel="noopener noreferrer" data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</a>
 </nav>
@@ -180,6 +185,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServe
 </form>
 </dialog>
 <dialog id="promotion"><h2><span data-en="Pawn promotion">Bauernumwandlung</span></h2><form method="dialog"><button value="q"><span data-en="Queen">Dame</span></button><button value="r"><span data-en="Rook">Turm</span></button><button value="b"><span data-en="Bishop">Läufer</span></button><button value="n"><span data-en="Knight">Springer</span></button></form></dialog>
+<?= $site['notice'] ?? '' ?>
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/chessboard-1.0.0.min.js"></script>
 <script type="module" src="game.js?v=<?= $version ?>"></script>

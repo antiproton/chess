@@ -1,6 +1,6 @@
 /* Erstellt: 30.12.2026 | Letzte Änderung: 30.12.2026 */
-import {setupChat,syncChat,localizeChat} from './chat.js?v=0.1.32'
-import {t,read,save,config,playSound} from './preferences.js?v=0.1.12'
+import {setupChat,syncChat,localizeChat} from './chat.js?v=0.1.34'
+import {t,read,save,config,playSound} from './preferences.js?v=0.1.34'
 
 const el=id=>document.getElementById(id)
 const button=el('onlineButton'), dialog=el('offers'), nickname=el('onlineName')

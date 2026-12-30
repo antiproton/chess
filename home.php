@@ -89,5 +89,5 @@ foreach ($cards as [$key,$de,$en,$description,$english,$action,$englishAction]):
 <p data-en="Moves · Drag a piece or tap it and then its destination. Use PGN next to the move history to save the game.">Ziehen · Ziehe eine Figur oder tippe erst die Figur und dann das Zielfeld an. Mit PGN neben dem Zugverlauf speicherst du die Partie.</p>
 </div>
 </details>
-<footer>© <?= date('Y') ?> Dr. Ralf Urban · NetReal &nbsp; · &nbsp; <a href="https://github.com/antiproton/chess" target="_blank" rel="noopener noreferrer" data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</a></footer>
+<footer><?= $site['links'] ?? '' ?>© <?= date('Y') ?> Dr. Ralf Urban · NetReal &nbsp; · &nbsp; <a href="https://github.com/antiproton/chess" target="_blank" rel="noopener noreferrer" data-en="Source &amp; licenses">Quellcode &amp; Lizenzen</a></footer>
 </div>

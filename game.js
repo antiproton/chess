@@ -1,10 +1,10 @@
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.33'
+import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.34'
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
 
-import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.12'
+import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.34'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
