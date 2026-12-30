@@ -44,6 +44,13 @@ foreach ($games as $id=>$item) {
     if ($now-$item['seen']>$ttl) unset($games[$id]);
     elseif (in_array($me,$item['keys'],true) && !in_array($me,$item['left'],true)) $room=$id;
 }
+function newGameState($keys,$names,$base,$inc,$now) {
+    $pos=initialBoard();
+    return compact('keys','names','base','inc','pos')+[
+        'time'=>['w'=>$base*1000,'b'=>$base*1000],'at'=>$now,'seen'=>$now,'moves'=>[],
+        'counts'=>[positionKey($pos)=>1],'end'=>null,'loser'=>null,'draw'=>null,'left'=>[],
+        'rematch'=>null,'declined'=>false];
+}
 function tickGame(&$g,$now) {
     if ($g['end']) return;
     $s=$g['pos']['turn'];
@@ -89,11 +96,8 @@ if ($action==='create' || $action==='join') {
         $first=$o['color']==='any'?($color==='any'?(random_int(0,1)?'w':'b'):otherSide($color)):$o['color'];
         $second=otherSide($first);
         $room=bin2hex(random_bytes(12));
-        $pos=initialBoard();
-        $games[$room]=['keys'=>[$first=>$o['key'],$second=>$me],'names'=>[$first=>$o['name'],$second=>$name],
-            'base'=>$o['base'],'inc'=>$o['inc'],'time'=>['w'=>$o['base']*1000,'b'=>$o['base']*1000],
-            'at'=>$now,'seen'=>$now,'moves'=>[],'pos'=>$pos,'counts'=>[positionKey($pos)=>1],
-            'end'=>null,'loser'=>null,'draw'=>null,'left'=>[]];
+        $games[$room]=newGameState([$first=>$o['key'],$second=>$me],[$first=>$o['name'],$second=>$name],
+            $o['base'],$o['inc'],$now);
         unset($offers[$match]);
     }
 } elseif ($action==='cancel') {
@@ -130,12 +134,34 @@ if ($room) {
         elseif ($action==='decline' && $g['draw']===otherSide($side)) $g['draw']=null;
         elseif (!in_array($action,['poll','join','create'],true)) failRequest(409,'changed');
     }
+    if ($action==='rematch' || $action==='cancelRematch') {
+        if (!$g['end'] || $g['left']) failRequest(409,'changed');
+        $offer=$g['rematch']??null;
+        $g['seen']=$now;
+        if ($action==='cancelRematch') {
+            $g['declined']=$offer!==null && $offer!==$side;
+            $g['rematch']=null;
+        } elseif ($offer===otherSide($side)) {
+            $keys=['w'=>$g['keys']['b'],'b'=>$g['keys']['w']];
+            $names=['w'=>$g['names']['b'],'b'=>$g['names']['w']];
+            $next=newGameState($keys,$names,$g['base'],$g['inc'],$now);
+            unset($games[$room]);
+            $room=bin2hex(random_bytes(12));
+            $games[$room]=$next;
+            $g=&$games[$room];
+            $side=otherSide($side);
+        } elseif (empty($input['accept'])) {
+            $g['declined']=false;
+            $g['rematch']=$side;
+        }
+    }
     if ($action==='leave' && $g['end']) {
+        $g['rematch']=null;
         $g['left'][]=$me;
         if (count($g['left'])===2) unset($games[$room]);
     } else {
-        $out=array_intersect_key($g,array_flip(['names','base','inc','time','moves','end','loser','draw']));
-        $out+=['side'=>$side,'id'=>$room,'connected'=>isset($people[$g['keys'][otherSide($side)]])];
+        $out=array_intersect_key($g,array_flip(['names','base','inc','time','moves','end','loser','draw','rematch','declined']));
+        $out+=['side'=>$side,'left'=>!empty($g['left']),'id'=>$room,'connected'=>isset($people[$g['keys'][otherSide($side)]])];
     }
 }
 $list=[];

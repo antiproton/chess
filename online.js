@@ -33,7 +33,22 @@ function render(force=false) {
   el('onlineCount').textContent=own?t('Warte …','Waiting…'):others.length?
     others.length+' '+t(others.length===1?'Angebot':'Angebote',others.length===1?'offer':'offers'):online+' online'
   if (game) {
-    el('exitMatch').hidden=!game.end
+    el('showResult').hidden=el('exitMatch').hidden=!game.end
+    if (game.end) {
+      const mine=game.rematch===game.side
+      const incoming=game.rematch && !mine
+      const note=el('rematchNote')
+      note.hidden=false
+      note.textContent=game.left?t('Dein Gegner hat das Brett verlassen.','Your opponent has left the board.')
+        :mine?t('Revanche angeboten. Warte auf Zustimmung …','Rematch offered. Waiting for your opponent…')
+        :incoming?t('Dein Gegner bietet eine Revanche mit Farbwechsel an.','Your opponent offers a rematch with colors reversed.')
+        :game.declined?t('Revanche abgelehnt.','Rematch declined.')
+        :t('Revanche mit Farbwechsel und gleicher Bedenkzeit.','Rematch with reversed colors and the same time control.')
+      el('newGame').querySelector('span').textContent=game.left?t('Spielangebote','Game offers')
+        :mine?t('Zurückziehen','Withdraw'):incoming?t('Annehmen','Accept'):t('Neue Partie','New game')
+      el('noRematch').hidden=!incoming
+      el('noRematch').textContent=t('Ablehnen','Decline')
+    }
     el('netDraw').hidden=!!game.end||!game.draw||game.draw===game.side
     el('connection').textContent=game.end?t('Partie beendet','Game finished'):!game.connected?
       t('Gegner offline · Uhr läuft weiter','Opponent offline · Clock continues'):
@@ -93,9 +108,17 @@ async function request(action,options) {
     if (el('offerError').textContent===errors.offline()) el('offerError').textContent=''
     if (action!=='poll') el('offerError').textContent=''
     if (data.game || action==='create' || action==='cancel') dialog.close()
-    if (!data.game && hadGame) { location.reload(); return }
+    if (!data.game && hadGame) {
+      if (options.openOffers) history.replaceState(null,'',location.pathname+location.search+'#offers')
+      location.reload()
+      return
+    }
     render()
     if (data.game) receive(data.game)
+    else if (location.hash==='#offers') {
+      history.replaceState(null,'',location.pathname+location.search)
+      dialog.showModal()
+    }
     else if (incoming&&!data.own&&!dialog.open&&!document.querySelector('dialog[open]')) {
       playSound('move')
       if (canOpen()) dialog.showModal()
@@ -110,7 +133,7 @@ async function request(action,options) {
     if (!errors[e.message]&&action!=='poll') console.warn('Online',e.message)
   } finally {
     clearTimeout(abort)
-    timer=setTimeout(()=>send('poll'),latest.game&&!latest.game.end?interval:Math.max(2500,interval))
+    timer=setTimeout(()=>send('poll'),latest.game?interval:Math.max(2500,interval))
   }
 }
 function send(action,options={}) {

@@ -16,7 +16,7 @@ Use the sun or moon button to switch between dark and light themes. Your browser
 2. Select **Join** next to a public offer, or choose your preferred color and time control and select **Post game offer**. To cancel, select **Withdraw offer**.
 3. Two offers with identical time controls and compatible colors match automatically. You can continue playing locally while waiting. A match pauses the local game and opens the online board for both players. White’s clock starts immediately.
 4. Play with your own color at the bottom. You can flip the board, offer a draw, resign or export a PGN. Clocks keep running if a player disconnects. Engine evaluation and pausing are disabled during online games.
-5. Reopen the same installation in the same browser profile to reconnect. After the game, choose **View board**, save a PGN if desired, then **Leave board**. The previous local session is restored if available.
+5. Reopen the same installation in the same browser profile to reconnect. After the game, select **New game** to offer a rematch. Acceptance starts a fresh game with colors reversed and the same time control. Either player may decline or withdraw a pending invitation. Save your PGN before accepting. If your opponent has left, **Game offers** opens the offer list. To return to local play, choose **View board**, then **Leave board**. The previous local session is restored if available.
 
 Use separate browsers or profiles on the same deployment to test two players. The badge shows the number of online visitors or open offers. New offers appear automatically when the local board is idle or paused.
 

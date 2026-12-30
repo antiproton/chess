@@ -260,7 +260,7 @@ main>section{container-type:inline-size}
 @media(max-width:380px){#restart dl{padding:5px 9px;font-size:13px}#restart button{padding:0 6px}}
 
 #netPanel{margin-bottom:14px}
-#netPanel [hidden],#offers [hidden],.in-match :is(.tabs,#settings,.time-settings,#start,#begin,#pause,.eval-control,#newGame,#meter){display:none}
+#netPanel [hidden],#offers [hidden],.in-match :is(.tabs,#settings,.time-settings,#start,#begin,#pause,.eval-control,#meter){display:none}
 #netPanel button,#offers>button,#publish{width:100%}
 #onlineButton{background:var(--soft);border-color:#6284a7}
 #onlineButton:hover{border-color:var(--accent)}
@@ -289,3 +289,9 @@ main>section{container-type:inline-size}
 .in-match .player-name strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .in-match #status[data-state=mine]{color:var(--accent)}
 @media(max-width:420px){.offerFields{display:block}.offerFields label{display:block;margin:10px 0}#offers{padding:16px}#onlineButton{font-size:13px;padding:0 8px}}
+
+#noRematch[hidden]{display:none}
+#rematchNote{color:var(--accent);font-size:14px;line-height:1.45;margin:-6px 0 18px}
+#result form button{min-height:42px}
+#result:has(#noRematch:not([hidden])) form button[autofocus]{flex-basis:100%}
+#showResult{margin-top:12px}

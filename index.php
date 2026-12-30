@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-$version = '0.1.30';
+$version = '0.1.31';
 $config = require __DIR__ . '/config.php';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
 ?>
@@ -46,6 +46,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <span id="connection"></span>
 <div id="netDraw" hidden><p data-en="Your opponent offers a draw.">Dein Gegner bietet Remis an.</p>
 <div class="tools"><button id="agree" data-en="Accept">Annehmen</button><button id="reject" data-en="Decline">Ablehnen</button></div></div>
+<button id="showResult" hidden data-en="Result &amp; rematch">Ergebnis &amp; Revanche</button>
 <button id="exitMatch" hidden data-en="Leave board">Brett verlassen</button>
 </div>
 <div id="netNotice" role="status"></div>
@@ -137,8 +138,10 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 <span><img src="pieces/bK.png" alt=""><span data-en="Black">Schwarz</span></span>
 </div>
 <p id="reason"></p>
+<p id="rematchNote" role="status" hidden></p>
 <form method="dialog">
 <button autofocus><span data-en="View board">Zum Brett</span></button>
+<button type="button" hidden id="noRematch"></button>
 <button type="button" id="newGame"><span data-en="New game">Neue Partie</span></button>
 </form>
 </dialog>

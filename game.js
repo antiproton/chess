@@ -1,5 +1,5 @@
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.29'
+import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.31'
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
@@ -611,7 +611,14 @@ function resultDetails() {
   else if (game.isInsufficientMaterial()) reason = t('Zu wenig Material', 'Insufficient material')
   return {score:'½–½', pgn:'1/2-1/2', outcome:t('Remis', 'Draw'), reason}
 }
+el('showResult').onclick = () => el('result').showModal()
+el('noRematch').onclick = () => onlineAction('cancelRematch')
 el('newGame').onclick = () => {
+  if (match) {
+    if (match.left) return onlineAction('leave',{openOffers:true})
+    if (match.rematch===human) return onlineAction('cancelRematch')
+    return onlineAction('rematch',{accept:!!match.rematch})
+  }
   el('result').close()
   el('start').click()
 }
@@ -805,6 +812,7 @@ function syncOnline(next) {
     ticker = setInterval(()=>drawClocks(),100)
     playSound('move')
   }
+  const invited = !fresh && next.rematch && next.rematch!==human && match.rematch!==next.rematch
   match = next
   flagged = next.end==='timeout' ? next.loser : null
   decision = ['resignation','agreement'].includes(next.end) ? next.end : null
@@ -822,6 +830,10 @@ function syncOnline(next) {
   }
   clock.restore({...next.time,active:next.end?null:game.turn(),at:performance.now(),
     countUp:!next.base,increment:next.inc*1000})
+  if (invited && !el('result').open) {
+    playSound('move')
+    el('result').showModal()
+  }
   if (!changed) return
   if (next.end) playSound('end')
   else if (moved) playSound(game.inCheck()?'check':last?.captured?'capture':'move')

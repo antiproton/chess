@@ -44,6 +44,16 @@ try {
     assert.equal((await play(ply%2?black:0,move,ply)).game.moves.length,ply+1)
   }
   assert.equal((await send(0)).game.end,'board')
+  assert.equal((await send(0,'rematch',{id})).game.rematch,'w')
+  assert.equal((await send(0,'cancelRematch',{id})).game.rematch,null)
+  await send(black,'rematch',{id})
+  const next=(await send(0,'rematch',{id,accept:true})).game
+  assert.notEqual(next.id,id)
+  assert.equal(next.side,'b')
+  assert.equal(next.end,null)
+  assert.equal(next.time.b,60000)
+  assert.deepEqual(next.moves,[])
+  assert.equal((await send(black)).game.id,next.id)
   await offer(3,'w',1)
   await offer(4,'w',1)
   assert.equal((await send(5)).offers.length,2)
