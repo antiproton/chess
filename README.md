@@ -24,6 +24,8 @@ While playing locally, select the knight in the header to pause and go home. **R
 4. Play with your own color at the bottom. You can flip the board, offer a draw, resign or export a PGN. Clocks keep running if a player disconnects. Engine evaluation and pausing are disabled during online games.
 5. Reopen the same installation in the same browser profile to reconnect. After the game, select **New game** to offer a rematch. Acceptance starts a fresh game with colors reversed and the same time control. Either player may decline or withdraw a pending invitation. Save your PGN before accepting. If your opponent has left, **Game offers** opens the offer list. To return to local play, choose **View board**, then **Leave board**. The previous local session is restored if available.
 
+If an offer has no taker after two minutes, the next poll from the offer owner opens a local game against Stockfish. The deadline survives a reload. The offered color (including random), time control and configured engine strength apply. Withdraw the offer to stop the countdown. If you were already playing locally, use **Switch to previous game** on the home page to return to the paused game in that tab. One previous game is kept. Set `online.botAfterSeconds` in `config.php` to change the delay for new offers (default 120, zero disables it).
+
 Use separate browsers or profiles on the same deployment to test two players. The badge shows the number of online visitors or open offers. New offers appear automatically when the local board is idle or paused.
 
 ### Chat during online games

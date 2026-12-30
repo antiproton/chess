@@ -1,10 +1,10 @@
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.35'
+import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.36'
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
 
-import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.35'
+import { t, listen, playSound, read, save, config } from './preferences.js?v=0.1.36'
 
 const el = id => document.getElementById(id)
 const color = side => side === 'w' ? t('Weiß', 'White') : t('Schwarz', 'Black')
@@ -265,6 +265,7 @@ function checkTime(at = performance.now()) {
 // One game per tab and installation. Store completed moves rather than just FEN
 // so repetition, castling rights, en passant and PGN survive a reload.
 const gameKey = 'webChess.game.v1:' + new URL('.', location.href).pathname
+const previousKey = gameKey + ':previous'
 function saveGame() {
   if (match || !clock || waiting) return
   const {White, Black} = game.getHeaders()
@@ -790,6 +791,29 @@ function think(side) {
   } catch { fail() }
 }
 
+function startOfferBot({base,inc,side}) {
+  if (match) return
+  if (!waiting && !over()) {
+    if (!paused) el('pause').click()
+    try {
+      const current=sessionStorage.getItem(gameKey)
+      if (current && !sessionStorage.getItem(previousKey)) sessionStorage.setItem(previousKey,current)
+    } catch {}
+  }
+  for (const modal of document.querySelectorAll('dialog[open]')) modal.close()
+  prepared=false
+  el('side').value=side
+  configure(false,false)
+  controls.value=Object.keys(presets).find(k=>presets[k][0]===base && presets[k][1]===inc) || 'off'
+  el('customTime').hidden=true
+  showPage(true,true)
+  setup(presets[controls.value] || [base,inc])
+  board.orientation(side==='w'?'white':'black')
+  render()
+  saveGame()
+  playSound('move')
+}
+
 function syncOnline(next) {
   const fresh = match?.id !== next.id
   const changed = fresh || next.moves.length !== moves.length || match.end !== next.end || match.draw !== next.draw
@@ -903,7 +927,20 @@ function fitBoard() {
 }
 if ('ResizeObserver' in window) new ResizeObserver(fitBoard).observe(el('board'))
 else window.onresize = fitBoard
+el('swapGame').onclick=()=>{
+  if (match) return
+  const previous=sessionStorage.getItem(previousKey)
+  if (!previous) return
+  const current=sessionStorage.getItem(gameKey)
+  if (current && !waiting && !over()) sessionStorage.setItem(previousKey,current)
+  else sessionStorage.removeItem(previousKey)
+  sessionStorage.setItem(gameKey,previous)
+  window.removeEventListener('pagehide',saveGame)
+  history.replaceState(null,'','#play')
+  location.reload()
+}
 function homeControls() {
+  try { el('swapGame').hidden=!!match || !sessionStorage.getItem(previousKey) } catch {}
   el('backToGame').hidden=(!prepared && waiting) || !!match
   el('backToGame').textContent=over()?t('Ergebnis ansehen','View result'):
     prepared?t('Zum Brett','View board'):t('Partie fortsetzen','Resume game')
@@ -951,6 +988,8 @@ if (savedGame) {
     document.body.classList.remove('at-home')
     history.replaceState(null,'','#play')
   }
+  if (savedGame.human) el('side').value=savedGame.human
+  configure(!savedGame.human,false)
   restoreGame(savedGame)
   if (location.hash==='#home') showPage(false,true)
 }
@@ -959,4 +998,4 @@ window.addEventListener('pagehide', saveGame)
 el('result').addEventListener('close', saveGame)
 localize()
 listen(localize)
-connectOnline(syncOnline,()=>waiting || paused)
+connectOnline(syncOnline,()=>waiting || paused,startOfferBot)

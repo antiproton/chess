@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
 import {spawn} from 'node:child_process'
-import {mkdtemp, copyFile, rm} from 'node:fs/promises'
+import {mkdtemp, copyFile, rm, readFile, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
@@ -28,6 +28,24 @@ try {
     return response.json()
   }
   const offer=(i,color='w',base=60)=>send(i,'create',{name:'Player '+i,base,inc:0,color})
+  const timed=await send(0,'create',{name:'Waiting',base:180,inc:2,color:'b'})
+  assert.equal(timed.remaining,120000)
+  const file=join(dir,'data','chess.php')
+  const raw=await readFile(file,'utf8')
+  const prefix=raw.slice(0,raw.indexOf('{'))
+  const db=JSON.parse(raw.slice(prefix.length))
+  const item=db.offers[timed.own]
+  item.deadline=Date.now()-1
+  await writeFile(file,prefix+JSON.stringify(db))
+  assert.equal((await send(1)).offers.length,0)
+  assert.equal((await send(1,'join',{id:timed.own,name:'Late'})).error,'changed')
+  const another=await send(1,'create',{name:'Second',base:180,inc:2,color:'w'})
+  assert(another.own)
+  const results=await Promise.all([send(0),send(0)])
+  assert.deepEqual(results.map(r=>r.bot).filter(Boolean),[{id:timed.own,base:180,inc:2,side:'b'}])
+  assert(results.every(r=>!r.game && !r.own))
+  await send(1,'cancel',{id:another.own})
+  assert.equal((await send(1)).bot,null)
   const first=await offer(0)
   assert(first.own)
   assert.equal((await send(0,'cancel',{id:first.own})).own,null)

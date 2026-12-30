@@ -1,6 +1,6 @@
 /* Erstellt: 30.12.2026 | Letzte Änderung: 30.12.2026 */
-import {setupChat,syncChat,localizeChat} from './chat.js?v=0.1.35'
-import {t,read,save,config,playSound} from './preferences.js?v=0.1.35'
+import {setupChat,syncChat,localizeChat} from './chat.js?v=0.1.36'
+import {t,read,save,config,playSound} from './preferences.js?v=0.1.36'
 
 const el=id=>document.getElementById(id)
 const button=el('onlineButton'), dialog=el('offers'), nickname=el('onlineName')
@@ -21,8 +21,8 @@ let token=read('seat')
 if (!/^[a-f0-9]{64}$/.test(token)) {
   token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
 }
-let latest={offers:[],online:0},previous='',timer,chain=Promise.resolve(),receive,canOpen
-let actionPending=false
+let latest={offers:[],online:0},previous='',timer,chain=Promise.resolve(),receive,canOpen,startBot
+let actionPending=false,noticeUntil=0
 function render(force=false) {
   const {offers,own,online,game}=latest
   el('netDot').classList.toggle('connected',online>0)
@@ -34,13 +34,17 @@ function render(force=false) {
   el('browseOffers').classList.toggle('invite',others.length>0)
   el('makeOffer').querySelector('span').textContent=own?t('Angebot zurückziehen','Withdraw offer'):t('Spielangebot machen','Create game offer')
   el('makeOffer').setAttribute('aria-haspopup',own?'false':'dialog')
-  el('homeStatus').textContent=own?t('Dein Angebot ist online. Du wirst automatisch zum Brett geleitet.','Your offer is live. The board opens automatically when matched.'):''
+  const seconds=Math.ceil(latest.remaining/1000)
+  const countdown=own && latest.remaining!=null ? Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : ''
+  el('homeStatus').textContent=countdown?t('Dein Angebot ist online. Stockfish springt ein in ','Your offer is live. Stockfish joins in ')+countdown:own?t('Dein Angebot ist online. Du wirst automatisch zum Brett geleitet.','Your offer is live. The board opens automatically when matched.'):''
 
+  el('offerCountdown').hidden=!countdown
+  el('offerCountdown').textContent=countdown?el('homeStatus').textContent:''
   button.hidden=!!game
   el('netMatch').hidden=!game
   el('cancelOffer').hidden=!own
   button.classList.toggle('invite',!!others.length||!!own)
-  el('onlineCount').textContent=own?t('Warte …','Waiting…'):others.length?
+  el('onlineCount').textContent=own?(countdown?'Stockfish · '+countdown:t('Warte …','Waiting…')):others.length?
     others.length+' '+t(others.length===1?'Angebot':'Angebote',others.length===1?'offer':'offers'):online+' online'
   if (game) {
     el('showResult').hidden=el('exitMatch').hidden=!game.end
@@ -115,7 +119,7 @@ async function request(action,options) {
     const incoming=data.offers.some(o=>o.id!==data.own&&!latest.offers.some(old=>old.id===o.id))
     const hadGame=!!latest.game
     latest=data
-    el('netNotice').textContent=''
+    if (data.game || Date.now()>=noticeUntil) el('netNotice').textContent=''
     if (el('offerError').textContent===errors.offline()) el('offerError').textContent=''
     if (action!=='poll') el('offerError').textContent=''
     if (data.game || action==='create' || action==='cancel') dialog.close()
@@ -127,6 +131,11 @@ async function request(action,options) {
     }
     render()
     if (data.game) { receive(data.game); syncChat(data.game) }
+    else if (data.bot) {
+      startBot(data.bot)
+      noticeUntil=Date.now()+8000
+      el('netNotice').textContent=t('Kein Gegner gefunden. Stockfish ist eingesprungen.','No opponent joined. Stockfish has stepped in.')
+    }
     else if (location.hash==='#offers') {
       history.replaceState(null,'',location.pathname+location.search)
       dialog.showModal()
@@ -148,7 +157,9 @@ async function request(action,options) {
     if (!errors[e.message]&&action!=='poll') console.warn('Online',e.message)
   } finally {
     clearTimeout(abort)
-    timer=setTimeout(()=>send('poll'),latest.game?interval:Math.max(2500,interval))
+    const delay=latest.own && latest.remaining!=null ? Math.min(1000,Math.max(100,latest.remaining)) :
+      latest.game?interval:Math.max(2500,interval)
+    timer=setTimeout(()=>send('poll'),delay)
   }
 }
 function send(action,options={}) {
@@ -159,7 +170,7 @@ function send(action,options={}) {
 export function onlineAction(action,options={}) {
   if (latest.game) send(action,{id:latest.game.id,...options})
 }
-export function connectOnline(onGame,allowDialog) {
+export function connectOnline(onGame,allowDialog,onBot) {
   setupChat(options=>{
     const chat=latest.game?.chat?.id
     chain=chain.then(()=>chat&&latest.game?.chat?.id===chat&&request('chat',{id:latest.game.id,...options}))
@@ -168,6 +179,7 @@ export function connectOnline(onGame,allowDialog) {
     fetch('online.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','X-Web-Chess':'1'},
       body:JSON.stringify({token,id:latest.game.id,action:'chat',cmd:'hangup',call})}).catch(()=>{})
   })
+  startBot=onBot
   receive=onGame
   canOpen=allowDialog
   nickname.value=read('onlineName')||''

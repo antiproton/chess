@@ -10,6 +10,7 @@
 <div class="startLinks">
 <button id="makeOffer" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-en="Create game offer">Spielangebot machen</span></button>
 <button id="backToGame" hidden></button>
+<button id="swapGame" hidden data-en="Switch to previous game">Zur vorherigen Partie wechseln</button>
 </div>
 <div class="presence">
 <span><i></i><b id="visitors">–</b> <span data-en="players online">Spieler online</span></span>

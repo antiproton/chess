@@ -1,6 +1,6 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-$version = '0.1.35';
+$version = '0.1.36';
 $config = require __DIR__ . '/config.php';
 $site = [];
 if (!empty($config['siteExtras']) && is_file(__DIR__.'/genialschach.local.php')) {
@@ -145,8 +145,11 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServe
 <label><span data-en="Time control">Bedenkzeit</span><select id="offerTime"></select></label>
 </div>
 <button id="publish" data-en="Post game offer">Spielangebot machen</button>
-<p data-en="Compatible offers are matched automatically. The game starts as soon as both players are matched.">Passende Angebote werden automatisch verbunden. Die Partie beginnt sofort nach der Annahme.</p>
+<?php $seconds = max(0,(int)($config['online']['botAfterSeconds'] ?? 120)); ?>
+<p><span data-en="Compatible offers are matched automatically.">Passende Angebote werden automatisch verbunden.</span>
+<?php if ($seconds): ?><span data-en="If nobody joins within <?= $seconds ?> seconds, Stockfish will play instead.">Findet sich innerhalb von <?= $seconds ?> Sekunden kein Gegner, springt Stockfish ein.</span><?php endif; ?></p>
 </div>
+<p id="offerCountdown" hidden></p>
 <button id="withdraw" data-en="Withdraw offer" hidden>Angebot zurückziehen</button>
 <p data-en="Your display name is visible to other players.">Dein Spielername ist für andere sichtbar.</p>
 <p id="offerError" role="alert"></p>

@@ -5,7 +5,7 @@
 return [
     'siteExtras' => true,
     'genialschachBrand' => true,
-    'online' => ['inactiveSeconds'=>3600, 'presenceSeconds'=>30, 'pollMs'=>1000, 'chatHistory'=>50],
+    'online' => ['botAfterSeconds'=>120, 'inactiveSeconds'=>3600, 'presenceSeconds'=>30, 'pollMs'=>1000, 'chatHistory'=>50],
     // Persönliche Einstellungen im Browser haben Vorrang vor den Startwerten.
     'iceServers' => [['urls'=>'stun:stun.cloudflare.com:3478']],
     'defaults' => [

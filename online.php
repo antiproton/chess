@@ -25,6 +25,10 @@ $db=is_file($file)?json_decode(substr(file_get_contents($file),strlen($prefix)),
 if (!isset($db['games'],$db['offers'],$db['people'])) failRequest(503,'storage');
 $now=(int)round(microtime(true)*1000);
 $ttl=$config['inactiveSeconds']*1000;
+$delay=max(0,(int)($config['botAfterSeconds']??120))*1000;
+function expiredOffer($offer,$now) {
+    return isset($offer['deadline']) && $offer['deadline']<=$now;
+}
 $people=&$db['people'];
 $offers=&$db['offers'];
 $games=&$db['games'];
@@ -119,18 +123,18 @@ if ($action==='create' || $action==='join') {
         if (!is_int($base)||$base<0||$base>86459||!is_int($inc)||$inc<0||$inc>3600||(!$base&&$inc)
             || !in_array($color,['w','b','any'],true)) failRequest(400,'request');
         foreach ($offers as $id=>$o) {
-            if (isset($people[$o['key']]) && $base===$o['base'] && $inc===$o['inc']
+            if (!expiredOffer($o,$now) && isset($people[$o['key']]) && $base===$o['base'] && $inc===$o['inc']
                 && ($color==='any'||$o['color']==='any'||$o['color']!==$color)) { $match=$id; break; }
         }
         if (!$match) {
             if (count($offers)>=300) failRequest(429,'busy');
             $own=bin2hex(random_bytes(12));
-            $offers[$own]=compact('name','base','inc','color')+['key'=>$me,'seen'=>$now];
+            $offers[$own]=compact('name','base','inc','color')+['key'=>$me,'seen'=>$now,'deadline'=>$delay?$now+$delay:null];
         }
     } else {
         $match=$input['id']??'';
         $color='any';
-        if (!is_string($match)||!isset($offers[$match],$people[$offers[$match]['key']])) failRequest(409,'changed');
+        if (!is_string($match)||!isset($offers[$match],$people[$offers[$match]['key']])||expiredOffer($offers[$match],$now)) failRequest(409,'changed');
     }
     if ($match) {
         $o=$offers[$match];
@@ -214,12 +218,24 @@ if ($room) {
         $out+=['side'=>$side,'left'=>!empty($g['left']),'id'=>$room,'connected'=>isset($people[$g['keys'][otherSide($side)]])];
     }
 }
+$bot=null;
+$remaining=null;
+if ($own && isset($offers[$own]['deadline'])) {
+    $o=$offers[$own];
+    $remaining=max(0,$o['deadline']-$now);
+    if ($action==='poll' && !$room && !$remaining) {
+        $bot=['id'=>$own,'base'=>$o['base'],'inc'=>$o['inc'],
+            'side'=>$o['color']==='any'?(random_int(0,1)?'w':'b'):$o['color']];
+        unset($offers[$own]);
+        $own=$remaining=null;
+    }
+}
 $list=[];
-foreach ($offers as $id=>$o) if (isset($people[$o['key']])) {
+foreach ($offers as $id=>$o) if (!expiredOffer($o,$now) && isset($people[$o['key']])) {
     $list[]=['id'=>$id]+array_intersect_key($o,array_flip(['name','color','base','inc']));
 }
 $tmp=$dir.'/pending.php';
 $bytes=$prefix.json_encode($db,JSON_THROW_ON_ERROR);
 if (file_put_contents($tmp,$bytes)!==strlen($bytes) || !rename($tmp,$file)) failRequest(503,'storage');
 flock($lock,LOCK_UN);
-echo json_encode(['online'=>count($people),'offers'=>$list,'own'=>$own,'game'=>$out]);
+echo json_encode(['online'=>count($people),'offers'=>$list,'own'=>$own,'game'=>$out,'bot'=>$bot,'remaining'=>$remaining]);
