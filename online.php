@@ -9,7 +9,7 @@ function failRequest($code,$error) {
 }
 if ($_SERVER['REQUEST_METHOD']!=='POST' || ($_SERVER['HTTP_X_WEB_CHESS']??'')!=='1'
     || ($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')!=='same-origin') failRequest(403,'request');
-$input=json_decode(file_get_contents('php://input',false,null,0,2048),true);
+$input=json_decode(file_get_contents('php://input',false,null,0,49152),true);
 if (!is_array($input) || !is_string($input['token']??null) || !preg_match('/^[a-f0-9]{64}$/D',$input['token'])) failRequest(400,'request');
 require __DIR__.'/rules.php';
 $config=(require __DIR__.'/config.php')['online'];
@@ -43,6 +43,47 @@ foreach ($offers as $id=>$item) {
 foreach ($games as $id=>$item) {
     if ($now-$item['seen']>$ttl) unset($games[$id]);
     elseif (in_array($me,$item['keys'],true) && !in_array($me,$item['left'],true)) $room=$id;
+}
+function updateChat(&$g,$side,$input,$now,$config) {
+    $g['chat']=$g['chat']??['id'=>bin2hex(random_bytes(12)),'messages'=>[],'seq'=>0,'call'=>null];
+    $chat=&$g['chat'];
+    $call=&$chat['call'];
+    if ($call && !$call['accepted'] && $now-$call['at']>45000) $call=null;
+    if (($input['action']??'')!=='chat') return;
+    if ($g['left']) failRequest(409,'changed');
+    $cmd=$input['cmd']??'';
+    $g['seen']=$now;
+    if ($cmd==='openText') {
+        if (!$call) $chat['textOpen']=['id'=>bin2hex(random_bytes(6)),'from'=>$side];
+        return;
+    }
+    if ($cmd==='text') {
+        $text=$input['text']??null;
+        if (!is_string($text) || !preg_match('/^[^\x00-\x1F\x7F]{1,500}$/uD',$text) || trim($text)==='') failRequest(400,'message');
+        if ($now-($chat['last'][$side]??0)<300) failRequest(429,'slow');
+        $chat['last'][$side]=$now;
+        $chat['messages'][]=['n'=>++$chat['seq'],'from'=>$side,'text'=>trim($text),'at'=>$now];
+        $chat['messages']=array_slice($chat['messages'],-max(1,min(100,$config['chatHistory']??50)));
+        return;
+    }
+    if ($cmd==='invite') {
+        if ($call || !in_array($input['kind']??null,['voice','video'],true)) failRequest(409,'changed');
+        $call=['id'=>bin2hex(random_bytes(12)),'kind'=>$input['kind'],'from'=>$side,'accepted'=>false,'at'=>$now];
+        return;
+    }
+    if (!$call || ($input['call']??'')!==$call['id']) failRequest(409,'changed');
+    if ($cmd==='hangup') $call=null;
+    elseif ($cmd==='answerCall' && $side!==$call['from'] && !$call['accepted']) $call['accepted']=true;
+    elseif ($cmd==='signal' && $call['accepted']) {
+        $type=$call['from']===$side?'offer':'answer';
+        $sdp=$input['sdp']??'';
+        if (!is_string($sdp) || strlen($sdp)>32000 || strpos($sdp,'v=0')!==0 || isset($call[$type]) || !empty($call['live'])
+            || ($type==='answer' && !isset($call['offer']))) failRequest(400,'signal');
+        $call[$type]=$sdp;
+    } elseif ($cmd==='connected' && isset($call['answer'])) {
+        unset($call['offer'],$call['answer']);
+        $call['live']=true;
+    } else failRequest(409,'changed');
 }
 function newGameState($keys,$names,$base,$inc,$now) {
     $pos=initialBoard();
@@ -110,6 +151,8 @@ if ($room) {
     $g=&$games[$room];
     $side=array_search($me,$g['keys'],true);
     tickGame($g,$now);
+    if (isset($g['chat']) && !isset($people[$g['keys'][otherSide($side)]])) $g['chat']['call']=null;
+    updateChat($g,$side,$input,$now,$config);
     if (!$g['end']) {
         $g['seen']=$now;
         if ($action==='move') {
@@ -132,7 +175,7 @@ if ($room) {
         } elseif ($action==='draw' && !$g['draw']) $g['draw']=$side;
         elseif ($action==='accept' && $g['draw']===otherSide($side)) $g['end']='agreement';
         elseif ($action==='decline' && $g['draw']===otherSide($side)) $g['draw']=null;
-        elseif (!in_array($action,['poll','join','create'],true)) failRequest(409,'changed');
+        elseif (!in_array($action,['poll','join','create','chat'],true)) failRequest(409,'changed');
     }
     if ($action==='rematch' || $action==='cancelRematch') {
         if (!$g['end'] || $g['left']) failRequest(409,'changed');
@@ -145,6 +188,11 @@ if ($room) {
             $keys=['w'=>$g['keys']['b'],'b'=>$g['keys']['w']];
             $names=['w'=>$g['names']['b'],'b'=>$g['names']['w']];
             $next=newGameState($keys,$names,$g['base'],$g['inc'],$now);
+            $next['chat']=$g['chat'];
+            foreach ($next['chat']['messages'] as &$msg) $msg['from']=otherSide($msg['from']);
+            unset($msg,$next['chat']['last']);
+            unset($next['chat']['textOpen']);
+            if ($next['chat']['call']) $next['chat']['call']['from']=otherSide($next['chat']['call']['from']);
             unset($games[$room]);
             $room=bin2hex(random_bytes(12));
             $games[$room]=$next;
@@ -157,10 +205,12 @@ if ($room) {
     }
     if ($action==='leave' && $g['end']) {
         $g['rematch']=null;
+        $g['chat']['call']=null;
         $g['left'][]=$me;
         if (count($g['left'])===2) unset($games[$room]);
     } else {
         $out=array_intersect_key($g,array_flip(['names','base','inc','time','moves','end','loser','draw','rematch','declined']));
+        $out['chat']=array_intersect_key($g['chat'],array_flip(['id','messages','call','textOpen']));
         $out+=['side'=>$side,'left'=>!empty($g['left']),'id'=>$room,'connected'=>isset($people[$g['keys'][otherSide($side)]])];
     }
 }

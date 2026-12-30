@@ -1,8 +1,8 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-$version = '0.1.31';
+$version = '0.1.32';
 $config = require __DIR__ . '/config.php';
-$publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels', 'engine', 'board', 'clock']));
+$publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServers', 'levels', 'engine', 'board', 'clock']));
 ?>
 <!doctype html>
 <html lang="de">
@@ -84,6 +84,37 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'levels',
 </button>
 <button id="save" title="Partie speichern"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PGN</button></h2>
 <div id="moves" hidden></div>
+</section>
+<section class="panel" id="chat" hidden>
+<h2><span>Chat</span><button id="hideChat" data-en="Hide">Ausblenden</button></h2>
+<div id="chatBody">
+<div id="chatModes">
+<button id="textMode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg><span>Text</span></button>
+<button id="voiceMode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg><span data-en="Voice">Sprache</span></button>
+<button id="videoMode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4"/></svg>Video</button>
+</div>
+<div id="chatText">
+<div id="chatLog" role="log" aria-live="polite"></div>
+<form id="chatForm"><input id="chatInput" autocomplete="off" maxlength="500" required>
+<button id="chatSend" type="submit" data-en="Send">Senden</button></form>
+<div id="emojis"></div>
+<div id="chatPrefs">
+<label><input id="chatSound" type="checkbox"><span data-en="Sound">Ton</span></label>
+<label><input id="chatRead" type="checkbox"><span data-en="Read aloud">Vorlesen</span></label>
+</div>
+</div>
+<div id="chatMedia" hidden>
+<div id="screens" hidden><video id="remoteVideo" autoplay playsinline></video><video id="selfVideo" muted autoplay playsinline></video></div>
+<p id="callStatus" role="status"></p>
+<div class="chatButtons">
+<button id="takeCall" data-en="Accept">Annehmen</button>
+<button id="muteMic" hidden></button>
+<button id="endCall"></button>
+</div>
+<button id="playMedia" hidden data-en="Play audio">Ton wiedergeben</button>
+</div>
+<p id="chatAlert" role="status" hidden></p>
+</div>
 </section>
 <footer>
 <nav>

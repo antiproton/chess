@@ -295,3 +295,35 @@ main>section{container-type:inline-size}
 #result form button{min-height:42px}
 #result:has(#noRematch:not([hidden])) form button[autofocus]{flex-basis:100%}
 #showResult{margin-top:12px}
+
+#chat[hidden],#chat [hidden]{display:none}
+#chat{min-width:0;padding:16px}
+#chat h2{margin-bottom:0}
+#chat button{min-width:0;height:36px;font-size:13px;padding:0 7px;gap:5px}
+#chat #hideChat{flex:none;background:transparent;border:none;height:26px;color:var(--accent)}
+#chatModes,.chatButtons,#chatPrefs,#emojis{display:flex;align-items:center;gap:6px}
+#chatModes{margin-top:12px}
+#chatModes [aria-pressed=true]{background:#355f87;color:white;border-color:#6284a7}
+#chatModes .icon{width:16px}
+#chatLog{height:142px;overflow:auto;overscroll-behavior:contain;margin:12px 0;background:var(--field);border-radius:10px;padding:10px;font-size:14px}
+#chatLog p{margin:0 0 9px;overflow-wrap:anywhere}
+#chatLog strong{display:block;color:var(--accent);font-size:12px;margin-bottom:2px}
+#chatLog .mine strong{color:var(--muted)}
+#chatLog time{float:right;color:var(--muted);font-size:11px}
+#chatForm{flex-wrap:nowrap;gap:6px}
+#chatInput{min-width:0;flex:1;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:38px;padding:0 9px;font-size:16px}
+#chat #chatSend,#chat #takeCall{background:var(--gold);color:#18263a}
+#chat #chatSend{flex:none;padding-inline:12px}
+#emojis{margin:6px 0}
+#emojis button{border:none;background:transparent;font-size:18px;padding:0;height:30px}
+#emojis button:hover{background:var(--soft)}
+#chatPrefs label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#chatPrefs input{accent-color:var(--gold);height:16px;width:16px}
+#screens{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+#screens video{width:100%;aspect-ratio:4/3;background:#081528;object-fit:cover;border-radius:10px}
+#selfVideo{transform:scaleX(-1)}
+#chatAlert,#callStatus{font-size:14px;color:var(--accent);margin:12px 0}
+#chat #endCall{background:#a33535;color:white}
+#chat #playMedia{width:100%;margin-top:8px}
+#chatMedia #muteMic{white-space:normal;height:auto;min-height:36px}
+@media(max-width:940px){#chatModes .icon{display:none}}

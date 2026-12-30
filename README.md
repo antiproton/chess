@@ -20,11 +20,19 @@ Use the sun or moon button to switch between dark and light themes. Your browser
 
 Use separate browsers or profiles on the same deployment to test two players. The badge shows the number of online visitors or open offers. New offers appear automatically when the local board is idle or paused.
 
+### Chat during online games
+
+The chat panel is available to the two seated players. Select **Text** to open the conversation for both players. Send up to 500 characters with Enter or **Send**. Emoji buttons insert a symbol at the cursor. Notification sounds follow both the chat sound setting and the main sound switch. **Read aloud** is optional and uses browser speech synthesis. Voice availability and processing depend on the browser and operating system.
+
+Select **Voice** or **Video** to invite your opponent. Microphone and camera access are requested only after acceptance. Video includes sound. Both players can mute their microphone or hang up. Hiding the panel does not end a call. A call stays active through the result and rematches. Leaving the board, reloading the page or hanging up ends media sharing. Reopening the game restores the text history without restarting the camera.
+
+Use HTTPS or localhost. The WebRTC connection uses the public Cloudflare STUN endpoint configured in `iceServers` in `config.php`. Some networks require a TURN relay. No relay is bundled. Supply short-lived credentials for your own TURN service if needed. The ICE settings are visible in the browser. Do not embed private API keys or long-lived relay passwords.
+
 ### Hosting and data
 
 Use HTTPS and PHP with write access to the `data/` directory. Deploy `data/.htaccess` on Apache and deny public access to `data/` in equivalent server configurations. Keep runtime files private and out of updates and Git. The PHP endpoint locks the shared state during updates and validates turns, moves, clocks and results. The design is intended for small installations with a shared filesystem.
 
-Presence uses a random identifier. The browser remembers the seat token and nickname when posting or joining. The server stores hashed identifiers, nicknames, offers, clock data and game state. Only the participants can retrieve their moves via the API. Offer names are public. Update the site's privacy notice to cover this processing.
+Presence uses a random identifier. The browser remembers the seat token and nickname when posting or joining. The server stores hashed identifiers, nicknames, offers, clock data and game state. Only the participants can retrieve their moves via the API. Offer names are public. Chat messages are stored as plain text in the protected game state. The default history is 50 messages per table, configurable with `online.chatHistory` (1–100). The history follows rematches and expires with the table. The server temporarily exchanges connection details for calls. Web Chess does not record audio or video. Calls can expose network addresses to the peer and connection services. Update the site's privacy notice to cover online play, chat, speech synthesis and connection services.
 
 The `online` section in `config.php` controls polling (1 second during play), presence (30 seconds) and expiry (one hour of inactivity). Expired records are removed on the next request. An active participant keeps the game alive. Finished games are removed after both players leave or on expiry.
 

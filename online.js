@@ -1,4 +1,5 @@
 /* Erstellt: 30.12.2026 | Letzte Änderung: 30.12.2026 */
+import {setupChat,syncChat,localizeChat} from './chat.js?v=0.1.32'
 import {t,read,save,config,playSound} from './preferences.js?v=0.1.12'
 
 const el=id=>document.getElementById(id)
@@ -79,6 +80,7 @@ function render(force=false) {
   }
 }
 export function localizeOnline() {
+  localizeChat()
   const select=el('offerTime')
   const current=select.value||read('offerTime')||'blitz5'
   select.replaceChildren(...Object.entries(choices).map(([key,v])=>new Option(timeLabel(v),key)))
@@ -109,12 +111,13 @@ async function request(action,options) {
     if (action!=='poll') el('offerError').textContent=''
     if (data.game || action==='create' || action==='cancel') dialog.close()
     if (!data.game && hadGame) {
+      syncChat(null)
       if (options.openOffers) history.replaceState(null,'',location.pathname+location.search+'#offers')
       location.reload()
       return
     }
     render()
-    if (data.game) receive(data.game)
+    if (data.game) { receive(data.game); syncChat(data.game) }
     else if (location.hash==='#offers') {
       history.replaceState(null,'',location.pathname+location.search)
       dialog.showModal()
@@ -123,6 +126,7 @@ async function request(action,options) {
       playSound('move')
       if (canOpen()) dialog.showModal()
     }
+    return true
   } catch (e) {
     if (!errors[e.message] || e.message==='storage') {
       el('netDot').classList.remove('connected')
@@ -145,6 +149,14 @@ export function onlineAction(action,options={}) {
   if (latest.game) send(action,{id:latest.game.id,...options})
 }
 export function connectOnline(onGame,allowDialog) {
+  setupChat(options=>{
+    const chat=latest.game?.chat?.id
+    chain=chain.then(()=>chat&&latest.game?.chat?.id===chat&&request('chat',{id:latest.game.id,...options}))
+    return chain
+  },call=>{
+    fetch('online.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','X-Web-Chess':'1'},
+      body:JSON.stringify({token,id:latest.game.id,action:'chat',cmd:'hangup',call})}).catch(()=>{})
+  })
   receive=onGame
   canOpen=allowDialog
   nickname.value=read('onlineName')||''

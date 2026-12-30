@@ -1,5 +1,5 @@
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.31'
+import {connectOnline, localizeOnline, onlineAction} from './online.js?v=0.1.32'
 import { ChessClock, formatTime } from './clock.js?v=0.1.15'
 import { bookMove } from './openings.js?v=0.1.18'
 import { Chess } from './vendor/chess.js'
