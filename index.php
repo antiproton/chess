@@ -1,11 +1,14 @@
 <?php
 /* Erstellt: 29.12.2026 | Letzte Änderung: 30.12.2026 */
-$version = '0.1.34';
+$version = '0.1.35';
 $config = require __DIR__ . '/config.php';
 $site = [];
 if (!empty($config['siteExtras']) && is_file(__DIR__.'/genialschach.local.php')) {
     $site = require __DIR__.'/genialschach.local.php';
 }
+$genialschach = !empty($site) && !empty($config['genialschachBrand']);
+$brandDe = $genialschach ? 'Genialschach' : 'Online Schach';
+$brandEn = $genialschach ? 'Genialschach' : 'Online Chess';
 $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServers', 'levels', 'engine', 'board', 'clock']));
 ?>
 <!doctype html>
@@ -13,7 +16,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServe
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Online Schach – Web Chess</title>
+<title data-en="<?= $brandEn ?> – Web Chess"><?= $brandDe ?> – Web Chess</title>
 <link rel="icon" type="image/png" sizes="80x80" href="pieces/wN.png">
 <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
 <link rel="stylesheet" href="style.css?v=<?= $version ?>">
@@ -24,7 +27,7 @@ $publicSettings = array_intersect_key($config, array_flip(['defaults', 'iceServe
 <body class="at-home">
 <script>if(location.hash==='#play')document.body.classList.remove('at-home')</script>
 <header><div class="bar">
-<a class="brand" href="#home"><span class="backArrow" aria-hidden="true">←</span><img src="pieces/wN.png" alt=""><span data-en="Online Chess">Online Schach</span></a>
+<a class="brand" href="#home"><span class="backArrow" aria-hidden="true">←</span><img src="pieces/wN.png" alt=""><span data-en="<?= $brandEn ?>"><?= $brandDe ?></span></a>
 <small>WEB CHESS &nbsp; / &nbsp; <?= $version ?></small>
 <button id="theme" type="button" aria-label="Helles Design"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z"/></svg></button>
 <div class="languages"><svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="language" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></div>

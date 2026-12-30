@@ -5,7 +5,7 @@
 <div class="welcome">
 <div class="intro">
 <div class="overline"><i></i>Stockfish 18 Lite</div>
-<h1>Online <em data-en="Chess">Schach</em></h1>
+<h1><?php if (!empty($genialschach)): ?>Genial<em>schach</em><?php else: ?>Online <em data-en="Chess">Schach</em><?php endif; ?></h1>
 <p data-en="Play someone online, challenge Stockfish or watch two engines compete.">Spiele online gegen andere, fordere Stockfish heraus oder sieh zwei Bots beim Duell zu.</p>
 <div class="startLinks">
 <button id="makeOffer" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-en="Create game offer">Spielangebot machen</span></button>

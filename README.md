@@ -110,6 +110,8 @@ When updating manually, remove any old `index.html` so the server loads `index.p
 
 ## Configuration
 
+With the local site addition active, set `genialschachBrand` to `false` in `config.php` to restore the default name without affecting the legal notices or cookie choices.
+
 Optional site additions can be supplied in a private, ignored `genialschach.local.php` beside `index.php`. Only install trusted PHP code. Without that file the game runs standalone. Set `siteExtras` to `false` in `config.php` to disable the local addition. Disabling it also restores the default preference storage behavior.
 
 Edit [config.php](config.php) to change the defaults, available difficulty levels, time controls, virtual clock and board colors. These values are public. Saved preferences override defaults in the same browser.

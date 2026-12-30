@@ -50,7 +50,6 @@ themeButton.onclick = () => {
 function translate() {
   applyTheme(document.documentElement.dataset.theme || read('theme', ['dark', 'light']))
   document.documentElement.lang = language.value
-  document.title = t('Online Schach', 'Online Chess') + ' – Web Chess'
   for (const [node, de] of labels) node.textContent = t(de, node.dataset.en)
   language.setAttribute('aria-label', t('Sprache', 'Language'))
   document.querySelector('main > section').setAttribute('aria-label', t('Schachbrett', 'Chessboard'))
